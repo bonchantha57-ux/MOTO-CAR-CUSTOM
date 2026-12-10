@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: motocar-custom-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: singapore
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: "MotoCar Custom"
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_URL
+        value: https://motocar-custom-api.onrender.com
+      - key: APP_KEY
+        sync: false
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: error
+      - key: CACHE_STORE
+        value: file
+      - key: SESSION_DRIVER
+        value: file
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: FILESYSTEM_DISK
+        value: local
+      # Default uses SQLite so the first deploy works immediately.
+      # For permanent cloud data (Free forever), set DB_CONNECTION=mysql (TiDB Cloud / Aiven)
+      # or DB_CONNECTION=pgsql (Neon / Supabase) and add DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD in Render Dashboard.
+      - key: DB_CONNECTION
+        value: sqlite
+      - key: DB_DATABASE
+        value: /var/www/html/database/database.sqlite

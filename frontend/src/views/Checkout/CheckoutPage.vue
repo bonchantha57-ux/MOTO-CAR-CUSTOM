@@ -1095,7 +1095,7 @@ onMounted(() => {
 .form-control:focus {
   outline: none;
   border-color: var(--orange-500);
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+  box-shadow: 0 0 0 3px rgba(217, 119, 66, 0.15);
   background: #0d1422;
 }
 
@@ -1154,9 +1154,9 @@ onMounted(() => {
 }
 
 .payment-option-card.active {
-  background: rgba(249, 115, 22, 0.08);
+  background: rgba(217, 119, 66, 0.08);
   border-color: var(--orange-500);
-  box-shadow: 0 0 20px rgba(249, 115, 22, 0.12);
+  box-shadow: 0 0 20px rgba(217, 119, 66, 0.12);
 }
 
 .card-radio {
@@ -1225,7 +1225,7 @@ onMounted(() => {
 }
 
 .card-mc {
-  color: #f97316;
+  color: #d97742;
   font-weight: 900;
 }
 
@@ -1636,7 +1636,7 @@ onMounted(() => {
 }
 
 .brand-mc {
-  color: #f97316;
+  color: #d97742;
 }
 
 .virtual-card-number {
@@ -1896,7 +1896,7 @@ onMounted(() => {
 
 .btn-pay-now:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(249, 115, 22, 0.35);
+  box-shadow: 0 8px 24px rgba(217, 119, 66, 0.35);
 }
 
 .btn-pay-now:disabled {

@@ -256,7 +256,7 @@ const shopForVehicle = (v: Vehicle) => {
 
       <!-- Empty State -->
       <div v-else-if="savedVehicles.length === 0" class="empty-garage glass-panel" style="text-align: center; padding: 4.5rem 2rem; border-radius: 16px;">
-        <div style="width: 80px; height: 80px; background: rgba(249, 115, 22, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; border: 1px solid rgba(249, 115, 22, 0.25);">
+        <div style="width: 80px; height: 80px; background: rgba(217, 119, 66, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; border: 1px solid rgba(217, 119, 66, 0.25);">
           <Car :size="42" class="text-orange" />
         </div>
         <h3 style="font-size: 1.5rem; font-weight: 800; color: #ffffff; margin-bottom: 0.5rem;">Your Garage is Currently Empty</h3>
@@ -360,9 +360,9 @@ const shopForVehicle = (v: Vehicle) => {
 
 .sub-badge {
   display: inline-block;
-  background: rgba(249, 115, 22, 0.12);
-  color: #ff7834;
-  border: 1px solid rgba(249, 115, 22, 0.3);
+  background: rgba(217, 119, 66, 0.12);
+  color: #e59567;
+  border: 1px solid rgba(217, 119, 66, 0.3);
   padding: 0.2rem 0.6rem;
   border-radius: 9999px;
   font-size: 0.72rem;
@@ -402,7 +402,7 @@ const shopForVehicle = (v: Vehicle) => {
 .add-vehicle-btn:hover {
   background: #ff6a1f;
   transform: translateY(-2px);
-  box-shadow: 0 4px 15px rgba(249, 115, 22, 0.35);
+  box-shadow: 0 4px 15px rgba(217, 119, 66, 0.35);
 }
 
 .glass-panel {
@@ -416,8 +416,8 @@ const shopForVehicle = (v: Vehicle) => {
 .add-panel {
   padding: 2rem;
   margin-bottom: 2.5rem;
-  border-color: rgba(249, 115, 22, 0.3);
-  box-shadow: 0 0 25px rgba(249, 115, 22, 0.1);
+  border-color: rgba(217, 119, 66, 0.3);
+  box-shadow: 0 0 25px rgba(217, 119, 66, 0.1);
 }
 
 .panel-header {
@@ -478,7 +478,7 @@ const shopForVehicle = (v: Vehicle) => {
 .custom-input:focus,
 .custom-select:focus {
   border-color: var(--orange-500);
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+  box-shadow: 0 0 0 3px rgba(217, 119, 66, 0.15);
 }
 
 .form-actions {
@@ -529,13 +529,13 @@ const shopForVehicle = (v: Vehicle) => {
 
 .vehicle-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(249, 115, 22, 0.35);
+  border-color: rgba(217, 119, 66, 0.35);
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
 }
 
 .vehicle-card.is-active {
   border-color: var(--orange-500);
-  box-shadow: 0 0 25px rgba(249, 115, 22, 0.2);
+  box-shadow: 0 0 25px rgba(217, 119, 66, 0.2);
 }
 
 .vehicle-card.is-active::before {
@@ -545,7 +545,7 @@ const shopForVehicle = (v: Vehicle) => {
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, var(--orange-500), #ff8c00);
+  background: linear-gradient(90deg, var(--orange-500), #c26230);
 }
 
 .card-head {
@@ -571,11 +571,11 @@ const shopForVehicle = (v: Vehicle) => {
   gap: 0.3rem;
   font-size: 0.72rem;
   font-weight: 800;
-  color: #ff7834;
-  background: rgba(249, 115, 22, 0.15);
+  color: #e59567;
+  background: rgba(217, 119, 66, 0.15);
   padding: 0.2rem 0.55rem;
   border-radius: 9999px;
-  border: 1px solid rgba(249, 115, 22, 0.3);
+  border: 1px solid rgba(217, 119, 66, 0.3);
 }
 
 .card-body {
@@ -588,8 +588,8 @@ const shopForVehicle = (v: Vehicle) => {
   width: 58px;
   height: 58px;
   border-radius: 12px;
-  background: rgba(249, 115, 22, 0.1);
-  border: 1px solid rgba(249, 115, 22, 0.25);
+  background: rgba(217, 119, 66, 0.1);
+  border: 1px solid rgba(217, 119, 66, 0.25);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -599,7 +599,7 @@ const shopForVehicle = (v: Vehicle) => {
 .vehicle-year {
   font-size: 0.8rem;
   font-weight: 700;
-  color: #ff7834;
+  color: #e59567;
 }
 
 .vehicle-name {

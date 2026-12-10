@@ -382,9 +382,9 @@ const handleSave = async () => {
 
 .sub-badge {
   display: inline-block;
-  background: rgba(249, 115, 22, 0.12);
-  color: #ff7834;
-  border: 1px solid rgba(249, 115, 22, 0.3);
+  background: rgba(217, 119, 66, 0.12);
+  color: #e59567;
+  border: 1px solid rgba(217, 119, 66, 0.3);
   padding: 0.2rem 0.6rem;
   border-radius: 9999px;
   font-size: 0.72rem;
@@ -461,7 +461,7 @@ const handleSave = async () => {
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid var(--orange-500);
-  box-shadow: 0 0 20px rgba(249, 115, 22, 0.3);
+  box-shadow: 0 0 20px rgba(217, 119, 66, 0.3);
 }
 
 .role-badge {
@@ -516,9 +516,9 @@ const handleSave = async () => {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  background: rgba(249, 115, 22, 0.12);
+  background: rgba(217, 119, 66, 0.12);
   color: var(--orange-500);
-  border: 1px solid rgba(249, 115, 22, 0.3);
+  border: 1px solid rgba(217, 119, 66, 0.3);
   padding: 0.45rem 0.85rem;
   border-radius: 8px;
   font-size: 0.75rem;
@@ -582,7 +582,7 @@ const handleSave = async () => {
 }
 
 .text-green { color: #4ade80; }
-.text-orange { color: #ff7834; }
+.text-orange { color: #e59567; }
 .text-cyan { color: #38bdf8; }
 
 /* Right Form Card */
@@ -657,7 +657,7 @@ const handleSave = async () => {
 
 .custom-input:focus {
   border-color: var(--orange-500);
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+  box-shadow: 0 0 0 3px rgba(217, 119, 66, 0.15);
 }
 
 .input-wrapper.disabled .custom-input {
@@ -691,7 +691,7 @@ const handleSave = async () => {
 .save-btn:hover:not(:disabled) {
   background: #ff6a1f;
   transform: translateY(-1px);
-  box-shadow: 0 4px 15px rgba(249, 115, 22, 0.35);
+  box-shadow: 0 4px 15px rgba(217, 119, 66, 0.35);
 }
 
 .save-btn:disabled {

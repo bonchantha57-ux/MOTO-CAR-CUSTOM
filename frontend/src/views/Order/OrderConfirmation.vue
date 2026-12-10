@@ -346,7 +346,7 @@ onMounted(() => {
 }
 
 .text-orange { color: var(--orange-500); }
-.text-cyan { color: #00d2ff; }
+.text-cyan { color: #6ea8d8; }
 .text-green { color: #22c55e; }
 
 /* Buttons */
@@ -361,9 +361,9 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  background: rgba(249, 115, 22, 0.15);
-  color: #f97316;
-  border: 1.5px solid rgba(249, 115, 22, 0.5);
+  background: rgba(217, 119, 66, 0.15);
+  color: #d97742;
+  border: 1.5px solid rgba(217, 119, 66, 0.5);
   padding: 0.9rem 1.8rem;
   border-radius: 10px;
   font-weight: 800;
@@ -373,30 +373,30 @@ onMounted(() => {
 }
 
 .btn-invoice-confirm:hover {
-  background: #f97316;
+  background: #d97742;
   color: #ffffff;
   transform: translateY(-2px);
-  box-shadow: 0 6px 26px rgba(249, 115, 22, 0.4);
+  box-shadow: 0 6px 26px rgba(217, 119, 66, 0.4);
 }
 
 .btn-primary-track {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  background: linear-gradient(135deg, var(--orange-500), #ff7700);
+  background: linear-gradient(135deg, var(--orange-500), #c26230);
   color: white;
   padding: 0.9rem 1.8rem;
   border-radius: 10px;
   font-weight: 700;
   font-size: 0.95rem;
   text-decoration: none;
-  box-shadow: 0 4px 20px rgba(249, 115, 22, 0.35);
+  box-shadow: 0 4px 20px rgba(217, 119, 66, 0.35);
   transition: all 0.2s;
 }
 
 .btn-primary-track:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 26px rgba(249, 115, 22, 0.5);
+  box-shadow: 0 6px 26px rgba(217, 119, 66, 0.5);
 }
 
 .btn-outline-orders {

@@ -529,7 +529,7 @@ const deleteOrder = async (order: any) => {
 .sub-badge {
   display: inline-block;
   background: rgba(255, 85, 0, 0.12);
-  color: #ff7834;
+  color: #e59567;
   border: 1px solid rgba(255, 85, 0, 0.3);
   padding: 0.2rem 0.6rem;
   border-radius: 9999px;
@@ -1017,7 +1017,7 @@ const deleteOrder = async (order: any) => {
   max-width: 680px;
   max-height: 90vh;
   overflow-y: auto;
-  background: #090e18;
+  background: #161c28;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 16px;
   padding: 2rem;
@@ -1037,7 +1037,7 @@ const deleteOrder = async (order: any) => {
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: #ff7834;
+  color: #e59567;
 }
 
 .modal-order-num {

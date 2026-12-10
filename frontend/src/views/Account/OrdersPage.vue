@@ -251,9 +251,9 @@ const trackOrder = (orderNum: string) => {
 
 .sub-badge {
   display: inline-block;
-  background: rgba(249, 115, 22, 0.12);
-  color: #ff7834;
-  border: 1px solid rgba(249, 115, 22, 0.3);
+  background: rgba(217, 119, 66, 0.12);
+  color: #e59567;
+  border: 1px solid rgba(217, 119, 66, 0.3);
   padding: 0.2rem 0.6rem;
   border-radius: 9999px;
   font-size: 0.72rem;
@@ -400,7 +400,7 @@ const trackOrder = (orderNum: string) => {
 }
 
 .item-fitment span {
-  color: #ff7834;
+  color: #e59567;
 }
 
 .item-pricing {
@@ -463,9 +463,9 @@ const trackOrder = (orderNum: string) => {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  background: rgba(249, 115, 22, 0.12);
-  color: #f97316;
-  border: 1px solid rgba(249, 115, 22, 0.35);
+  background: rgba(217, 119, 66, 0.12);
+  color: #d97742;
+  border: 1px solid rgba(217, 119, 66, 0.35);
   padding: 0.65rem 1.15rem;
   border-radius: 8px;
   font-weight: 700;
@@ -475,11 +475,11 @@ const trackOrder = (orderNum: string) => {
 }
 
 .invoice-btn:hover {
-  background: #f97316;
+  background: #d97742;
   color: #ffffff;
-  border-color: #f97316;
+  border-color: #d97742;
   transform: translateY(-1px);
-  box-shadow: 0 4px 15px rgba(249, 115, 22, 0.3);
+  box-shadow: 0 4px 15px rgba(217, 119, 66, 0.3);
 }
 
 .track-btn {
@@ -532,13 +532,13 @@ const trackOrder = (orderNum: string) => {
 .empty-icon-wrap {
   width: 80px;
   height: 80px;
-  background: rgba(249, 115, 22, 0.1);
+  background: rgba(217, 119, 66, 0.1);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 auto 1.5rem;
-  border: 1px solid rgba(249, 115, 22, 0.25);
+  border: 1px solid rgba(217, 119, 66, 0.25);
 }
 
 .empty-title {
@@ -560,18 +560,18 @@ const trackOrder = (orderNum: string) => {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: linear-gradient(135deg, var(--orange-500) 0%, #ff7700 100%);
+  background: linear-gradient(135deg, var(--orange-500) 0%, #c26230 100%);
   color: white;
   padding: 0.85rem 1.85rem;
   border-radius: 10px;
   font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 4px 20px rgba(249, 115, 22, 0.35);
+  box-shadow: 0 4px 20px rgba(217, 119, 66, 0.35);
   transition: all 0.25s ease;
 }
 
 .btn-start-shopping:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 25px rgba(249, 115, 22, 0.5);
+  box-shadow: 0 6px 25px rgba(217, 119, 66, 0.5);
 }
 </style>

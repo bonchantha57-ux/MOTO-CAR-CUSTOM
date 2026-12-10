@@ -514,9 +514,9 @@ watch(() => route.params.orderNumber, (newCode) => {
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
-  color: #ff7834;
-  background: rgba(249, 115, 22, 0.12);
-  border: 1px solid rgba(249, 115, 22, 0.3);
+  color: #e59567;
+  background: rgba(217, 119, 66, 0.12);
+  border: 1px solid rgba(217, 119, 66, 0.3);
   padding: 0.3rem 0.8rem;
   border-radius: 9999px;
   margin-bottom: 0.8rem;
@@ -548,7 +548,7 @@ watch(() => route.params.orderNumber, (newCode) => {
   align-items: center;
   gap: 0.75rem;
   padding: 0.5rem 0.6rem 0.5rem 1.25rem;
-  background: #090e18;
+  background: #161c28;
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
   border-radius: 14px;
@@ -556,7 +556,7 @@ watch(() => route.params.orderNumber, (newCode) => {
 
 .search-box:focus-within {
   border-color: var(--orange-500);
-  box-shadow: 0 0 25px rgba(249, 115, 22, 0.3);
+  box-shadow: 0 0 25px rgba(217, 119, 66, 0.3);
 }
 
 .track-input {
@@ -585,7 +585,7 @@ watch(() => route.params.orderNumber, (newCode) => {
 
 .btn-track:hover {
   background: #ff6a1f;
-  box-shadow: 0 4px 15px rgba(249, 115, 22, 0.4);
+  box-shadow: 0 4px 15px rgba(217, 119, 66, 0.4);
 }
 
 .error-banner {
@@ -607,7 +607,7 @@ watch(() => route.params.orderNumber, (newCode) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: linear-gradient(90deg, rgba(14, 165, 233, 0.22) 0%, rgba(249, 115, 22, 0.18) 100%);
+  background: linear-gradient(90deg, rgba(14, 165, 233, 0.22) 0%, rgba(217, 119, 66, 0.18) 100%);
   border: 1px solid rgba(14, 165, 233, 0.4);
   box-shadow: 0 8px 32px rgba(14, 165, 233, 0.25);
   backdrop-filter: blur(12px);
@@ -620,7 +620,7 @@ watch(() => route.params.orderNumber, (newCode) => {
 
 @keyframes toast-glow {
   0% { box-shadow: 0 0 15px rgba(14, 165, 233, 0.2); }
-  100% { box-shadow: 0 0 25px rgba(249, 115, 22, 0.35); }
+  100% { box-shadow: 0 0 25px rgba(217, 119, 66, 0.35); }
 }
 
 .toast-left {
@@ -652,8 +652,8 @@ watch(() => route.params.orderNumber, (newCode) => {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #00d2ff;
-  box-shadow: 0 0 12px #00d2ff;
+  background: #6ea8d8;
+  box-shadow: 0 0 12px #6ea8d8;
   animation: live-blink 1s infinite alternate;
 }
 
@@ -767,7 +767,7 @@ watch(() => route.params.orderNumber, (newCode) => {
 
 .btn-clear-track:hover {
   background: #ff6a1f;
-  box-shadow: 0 4px 15px rgba(249, 115, 22, 0.4);
+  box-shadow: 0 4px 15px rgba(217, 119, 66, 0.4);
 }
 
 .btn-deleted-shop {
@@ -822,9 +822,9 @@ watch(() => route.params.orderNumber, (newCode) => {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  background: rgba(249, 115, 22, 0.12);
-  color: #f97316;
-  border: 1.5px solid rgba(249, 115, 22, 0.4);
+  background: rgba(217, 119, 66, 0.12);
+  color: #d97742;
+  border: 1.5px solid rgba(217, 119, 66, 0.4);
   padding: 0.55rem 1rem;
   border-radius: 8px;
   font-weight: 800;
@@ -834,10 +834,10 @@ watch(() => route.params.orderNumber, (newCode) => {
 }
 
 .btn-tracking-invoice:hover {
-  background: #f97316;
+  background: #d97742;
   color: #ffffff;
   transform: translateY(-1px);
-  box-shadow: 0 4px 15px rgba(249, 115, 22, 0.35);
+  box-shadow: 0 4px 15px rgba(217, 119, 66, 0.35);
 }
 
 .top-tag-row {
@@ -1014,17 +1014,17 @@ watch(() => route.params.orderNumber, (newCode) => {
 }
 
 .step-active .step-circle {
-  background: rgba(249, 115, 22, 0.2);
+  background: rgba(217, 119, 66, 0.2);
   border-color: var(--orange-500);
-  color: #ff7834;
-  box-shadow: 0 0 16px rgba(249, 115, 22, 0.6);
+  color: #e59567;
+  box-shadow: 0 0 16px rgba(217, 119, 66, 0.6);
   animation: pulse-ring 2s infinite ease-in-out;
 }
 
 @keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.7); }
-  70% { box-shadow: 0 0 0 10px rgba(249, 115, 22, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(217, 119, 66, 0.7); }
+  70% { box-shadow: 0 0 0 10px rgba(217, 119, 66, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(217, 119, 66, 0); }
 }
 
 .step-cancelled .step-circle {
@@ -1235,7 +1235,7 @@ watch(() => route.params.orderNumber, (newCode) => {
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  background: rgba(249, 115, 22, 0.12);
+  background: rgba(217, 119, 66, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1316,8 +1316,8 @@ watch(() => route.params.orderNumber, (newCode) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(249, 115, 22, 0.12);
-  border: 1px solid rgba(249, 115, 22, 0.3);
+  background: rgba(217, 119, 66, 0.12);
+  border: 1px solid rgba(217, 119, 66, 0.3);
   color: var(--orange-500);
   padding: 0.75rem 1rem;
   border-radius: 8px;
@@ -1328,7 +1328,7 @@ watch(() => route.params.orderNumber, (newCode) => {
 }
 
 .btn-garage-link:hover {
-  background: rgba(249, 115, 22, 0.22);
+  background: rgba(217, 119, 66, 0.22);
 }
 
 /* Empty State */
@@ -1343,12 +1343,12 @@ watch(() => route.params.orderNumber, (newCode) => {
   width: 88px;
   height: 88px;
   border-radius: 50%;
-  background: rgba(249, 115, 22, 0.12);
+  background: rgba(217, 119, 66, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 auto 1.5rem;
-  box-shadow: 0 0 30px rgba(249, 115, 22, 0.2);
+  box-shadow: 0 0 30px rgba(217, 119, 66, 0.2);
 }
 
 .empty-track-state h3 {
@@ -1378,6 +1378,6 @@ watch(() => route.params.orderNumber, (newCode) => {
 }
 
 .text-orange { color: var(--orange-500); }
-.text-cyan { color: #00d2ff; }
+.text-cyan { color: #6ea8d8; }
 .text-green { color: #22c55e; }
 </style>

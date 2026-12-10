@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const rawBaseUrl = (import.meta.env.VITE_API_BASE_URL as string) || 'https://moto-car-custom-production.up.railway.app'
+const rawBaseUrl = (import.meta.env.VITE_API_BASE_URL as string) || 'https://motocar-custom-api.onrender.com'
 const cleanBaseUrl = rawBaseUrl.replace(/\/+$/, '')
 const apiBase = cleanBaseUrl.endsWith('/api') ? cleanBaseUrl : `${cleanBaseUrl}/api`
 

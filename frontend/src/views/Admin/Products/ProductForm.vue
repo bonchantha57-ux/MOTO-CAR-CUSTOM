@@ -693,7 +693,7 @@ const handleSubmit = async () => {
 
 .badge-tag {
   background: rgba(255, 85, 0, 0.12);
-  color: #ff7834;
+  color: #e59567;
   border: 1px solid rgba(255, 85, 0, 0.3);
   padding: 0.2rem 0.6rem;
   border-radius: 9999px;
@@ -986,7 +986,7 @@ const handleSubmit = async () => {
   justify-content: center;
   gap: 0.75rem;
   font-size: 0.82rem;
-  color: #ff7834;
+  color: #e59567;
 }
 
 .spinner {
@@ -1144,8 +1144,8 @@ const handleSubmit = async () => {
 }
 
 .badge-preset-btn.preset-viral.active {
-  border-color: #f97316;
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(249, 115, 22, 0.2));
+  border-color: #d97742;
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(217, 119, 66, 0.2));
   color: #fb923c;
 }
 

@@ -60,10 +60,10 @@ const makes = ref(['Honda', 'Ducati', 'Yamaha', 'Kawasaki', 'BMW Motorrad', 'For
 
 const categoryMetaMap: Record<string, { icon: any, accent: string }> = {
   'exhaust-systems': { icon: Flame, accent: 'var(--orange-500)' },
-  'performance-brakes': { icon: Disc, accent: '#ef4444' },
-  'suspension-coilovers': { icon: SlidersHorizontal, accent: '#fbbf24' },
-  'forged-wheels': { icon: CircleDot, accent: '#a855f7' },
-  'carbon-aerodynamics': { icon: Zap, accent: '#00d2ff' },
+  'performance-brakes': { icon: Disc, accent: '#d46a6a' },
+  'suspension-coilovers': { icon: SlidersHorizontal, accent: '#dfb15b' },
+  'forged-wheels': { icon: CircleDot, accent: '#9d7cd8' },
+  'carbon-aerodynamics': { icon: Zap, accent: 'var(--cyan-400)' },
 }
 
 const categories = ref<any[]>(defaultCategories.map((c) => {
@@ -582,14 +582,14 @@ const applyFitmentSearch = () => {
   height: 100%;
   object-fit: cover;
   object-position: center 30%;
-  filter: brightness(0.65) contrast(1.15);
+  filter: brightness(0.55) contrast(1.04) saturate(0.88);
 }
 
 .hero-gradient-overlay {
   position: absolute;
   top: 0; left: 0; right: 0; bottom: 0;
-  background: radial-gradient(circle at 50% 30%, rgba(5, 7, 11, 0.4) 0%, rgba(5, 7, 11, 0.96) 90%),
-              linear-gradient(180deg, rgba(5, 7, 11, 0.7) 0%, rgba(5, 7, 11, 0.98) 100%);
+  background: radial-gradient(circle at 50% 30%, rgba(18, 22, 31, 0.48) 0%, rgba(18, 22, 31, 0.94) 90%),
+              linear-gradient(180deg, rgba(18, 22, 31, 0.72) 0%, rgba(18, 22, 31, 0.98) 100%);
 }
 
 .hero-content {
@@ -609,16 +609,16 @@ const applyFitmentSearch = () => {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: rgba(249, 115, 22, 0.15);
-  border: 1px solid rgba(249, 115, 22, 0.4);
-  color: #ff7834;
+  background: rgba(217, 119, 66, 0.14);
+  border: 1px solid rgba(217, 119, 66, 0.34);
+  color: var(--orange-400);
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   padding: 0.35rem 0.9rem;
   border-radius: 9999px;
   margin-bottom: 1.5rem;
-  box-shadow: 0 0 20px rgba(249, 115, 22, 0.2);
+  box-shadow: 0 4px 14px rgba(217, 119, 66, 0.12);
 }
 
 .badge-icon-wrap {
@@ -631,24 +631,24 @@ const applyFitmentSearch = () => {
   font-weight: 900;
   line-height: 1.1;
   letter-spacing: -0.04em;
-  color: #ffffff;
+  color: #edf2f7;
   margin-bottom: 1.25rem;
   text-transform: uppercase;
 }
 
 .neon-orange {
-  color: var(--orange-500);
-  text-shadow: 0 0 30px rgba(249, 115, 22, 0.5);
+  color: var(--orange-400);
+  text-shadow: 0 2px 14px rgba(217, 119, 66, 0.25);
 }
 
 .neon-cyan {
-  color: #00d2ff;
-  text-shadow: 0 0 30px rgba(0, 210, 255, 0.5);
+  color: var(--cyan-400);
+  text-shadow: 0 2px 14px rgba(110, 168, 216, 0.25);
 }
 
 .hero-description {
   font-size: 1.15rem;
-  color: #cbd5e1;
+  color: #b8c4d4;
   max-width: 780px;
   margin: 0 auto 2.5rem auto;
   line-height: 1.6;
@@ -659,9 +659,9 @@ const applyFitmentSearch = () => {
   width: 100%;
   max-width: 1050px;
   margin: 0 auto 3rem auto;
-  background: rgba(13, 18, 29, 0.88);
-  border: 1px solid rgba(249, 115, 22, 0.3);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(249, 115, 22, 0.15);
+  background: rgba(24, 30, 42, 0.92);
+  border: 1px solid rgba(226, 232, 240, 0.12);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
   border-radius: 14px;
   padding: 1.6rem;
   text-align: left;
@@ -722,7 +722,7 @@ const applyFitmentSearch = () => {
 .type-pill-switch button.active {
   background: var(--orange-500);
   color: white;
-  box-shadow: 0 2px 10px rgba(249, 115, 22, 0.4);
+  box-shadow: 0 2px 10px rgba(217, 119, 66, 0.4);
 }
 
 .fitment-grid-inputs {
@@ -745,9 +745,9 @@ const applyFitmentSearch = () => {
 
 .custom-select, .custom-input {
   width: 100%;
-  background: #090e18;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #ffffff;
+  background: #141925;
+  border: 1px solid rgba(226, 232, 240, 0.14);
+  color: #e2e8f0;
   padding: 0.65rem 0.9rem;
   border-radius: 8px;
   font-size: 0.88rem;
@@ -762,22 +762,22 @@ const applyFitmentSearch = () => {
 
 .btn-find-parts {
   height: 42px;
-  background: linear-gradient(135deg, var(--orange-500) 0%, #ea580c 100%);
+  background: linear-gradient(135deg, var(--orange-500) 0%, var(--orange-600) 100%);
   border: none;
   border-radius: 8px;
-  color: white;
-  font-weight: 800;
+  color: #f8fafc;
+  font-weight: 700;
   font-size: 0.9rem;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  box-shadow: 0 4px 15px rgba(249, 115, 22, 0.35);
+  box-shadow: 0 4px 12px rgba(217, 119, 66, 0.22);
   transition: all 0.2s;
 }
 
 .btn-find-parts:hover {
-  background: #e04b00;
+  background: var(--orange-600);
   transform: translateY(-1px);
 }
 
@@ -831,7 +831,7 @@ const applyFitmentSearch = () => {
 }
 
 .sub-label {
-  color: #ff7834;
+  color: var(--orange-400);
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -841,7 +841,7 @@ const applyFitmentSearch = () => {
 .title-heading {
   font-size: 2.2rem;
   font-weight: 900;
-  color: #ffffff;
+  color: #e6edf6;
 }
 
 .section-sub-desc {
@@ -854,7 +854,7 @@ const applyFitmentSearch = () => {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  color: #00d2ff;
+  color: var(--cyan-400);
   font-weight: 700;
   font-size: 0.9rem;
   transition: gap 0.2s;
@@ -938,7 +938,7 @@ const applyFitmentSearch = () => {
 
 .card-badge.badge-viral,
 .card-badge.badge-viral- {
-  background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+  background: linear-gradient(135deg, #ef4444 0%, #d97742 100%);
   box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
 }
 
@@ -988,7 +988,7 @@ const applyFitmentSearch = () => {
   position: relative;
   height: 230px;
   overflow: hidden;
-  background: #090e18;
+  background: #161c28;
 }
 
 .product-thumb-img {
@@ -1030,7 +1030,7 @@ const applyFitmentSearch = () => {
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  color: #00d2ff;
+  color: #6ea8d8;
   font-size: 0.78rem;
   font-weight: 600;
   margin-bottom: 0.5rem;
@@ -1110,9 +1110,9 @@ const applyFitmentSearch = () => {
 }
 
 .moq-tag {
-  background: rgba(0, 210, 255, 0.15);
-  border: 1px solid rgba(0, 210, 255, 0.4);
-  color: #00d2ff;
+  background: rgba(110, 168, 216, 0.15);
+  border: 1px solid rgba(110, 168, 216, 0.4);
+  color: #6ea8d8;
   font-size: 0.72rem;
   font-weight: 800;
   padding: 0.2rem 0.5rem;
@@ -1160,12 +1160,12 @@ const applyFitmentSearch = () => {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+  box-shadow: 0 4px 12px rgba(217, 119, 66, 0.3);
   transition: all 0.2s;
 }
 
 .btn-add-cart:hover {
-  background: #e04b00;
+  background: #b35526;
 }
 
 .wholesale-indicator-pill {
@@ -1254,7 +1254,7 @@ const applyFitmentSearch = () => {
   gap: 0.4rem;
   font-size: 0.72rem;
   font-weight: 700;
-  color: #ff7834;
+  color: #e59567;
   margin-bottom: 0.35rem;
 }
 
@@ -1286,8 +1286,8 @@ const applyFitmentSearch = () => {
 /* B2B BANNER */
 .b2b-highlight-banner {
   background: linear-gradient(135deg, #091a2e 0%, #032b49 100%);
-  border-top: 1px solid rgba(0, 210, 255, 0.3);
-  border-bottom: 1px solid rgba(0, 210, 255, 0.3);
+  border-top: 1px solid rgba(110, 168, 216, 0.3);
+  border-bottom: 1px solid rgba(110, 168, 216, 0.3);
   padding: 4.5rem 0;
   position: relative;
   overflow: hidden;
@@ -1310,9 +1310,9 @@ const applyFitmentSearch = () => {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  background: rgba(0, 210, 255, 0.15);
-  border: 1px solid rgba(0, 210, 255, 0.4);
-  color: #00d2ff;
+  background: rgba(110, 168, 216, 0.15);
+  border: 1px solid rgba(110, 168, 216, 0.4);
+  color: #6ea8d8;
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -1352,8 +1352,8 @@ const applyFitmentSearch = () => {
 }
 
 .bullet-check {
-  color: #00d2ff;
-  background: rgba(0, 210, 255, 0.2);
+  color: #6ea8d8;
+  background: rgba(110, 168, 216, 0.2);
   border-radius: 50%;
   padding: 2px;
   flex-shrink: 0;
@@ -1377,12 +1377,12 @@ const applyFitmentSearch = () => {
   border-radius: 9px;
   font-size: 0.95rem;
   font-weight: 800;
-  box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4);
+  box-shadow: 0 6px 20px rgba(217, 119, 66, 0.4);
   transition: all 0.2s;
 }
 
 .btn-b2b-primary:hover {
-  background: #e04b00;
+  background: #b35526;
   transform: translateY(-2px);
 }
 
@@ -1481,10 +1481,10 @@ const applyFitmentSearch = () => {
 }
 
 :global(body.theme-light) .type-pill-switch button.active {
-  background: #ea580c !important;
+  background: #c26230 !important;
   color: #ffffff !important;
   font-weight: 700 !important;
-  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3) !important;
+  box-shadow: 0 4px 12px rgba(194, 98, 48, 0.3) !important;
 }
 
 :global(body.theme-light) .fitment-grid-inputs label {
@@ -1553,7 +1553,7 @@ const applyFitmentSearch = () => {
 }
 
 :global(body.theme-light) .product-name-link:hover {
-  color: #f97316 !important;
+  color: #d97742 !important;
 }
 
 :global(body.theme-light) .vehicle-compatibility {

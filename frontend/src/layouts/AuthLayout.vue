@@ -54,7 +54,7 @@ import { ArrowLeft, ShieldCheck, Zap } from 'lucide-vue-next'
   align-items: center;
   position: relative;
   padding: 1.5rem 1rem 2rem 1rem;
-  background: #05070b;
+  background: #12161f;
   color: #f1f5f9;
   overflow-x: hidden;
 }
@@ -75,7 +75,7 @@ import { ArrowLeft, ShieldCheck, Zap } from 'lucide-vue-next'
 .auth-overlay {
   position: absolute;
   top: 0; left: 0; right: 0; bottom: 0;
-  background: radial-gradient(circle at 50% 20%, rgba(249, 115, 22, 0.08) 0%, rgba(5, 7, 11, 0.95) 80%);
+  background: radial-gradient(circle at 50% 20%, rgba(217, 119, 66, 0.08) 0%, rgba(5, 7, 11, 0.95) 80%);
 }
 
 .auth-top-header {
@@ -104,8 +104,8 @@ import { ArrowLeft, ShieldCheck, Zap } from 'lucide-vue-next'
 }
 
 .back-link:hover {
-  background: rgba(249, 115, 22, 0.12);
-  border-color: rgba(249, 115, 22, 0.4);
+  background: rgba(217, 119, 66, 0.12);
+  border-color: rgba(217, 119, 66, 0.4);
   color: var(--orange-500);
 }
 
@@ -119,13 +119,13 @@ import { ArrowLeft, ShieldCheck, Zap } from 'lucide-vue-next'
 .logo-mark {
   width: 34px;
   height: 34px;
-  background: linear-gradient(135deg, var(--orange-500) 0%, #ff8c00 100%);
+  background: linear-gradient(135deg, var(--orange-500) 0%, #c26230 100%);
   border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
-  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+  box-shadow: 0 4px 12px rgba(217, 119, 66, 0.4);
 }
 
 .logo-text {
@@ -145,9 +145,9 @@ import { ArrowLeft, ShieldCheck, Zap } from 'lucide-vue-next'
 
 .brand-sub {
   font-size: 0.65rem;
-  background: rgba(0, 210, 255, 0.15);
-  border: 1px solid rgba(0, 210, 255, 0.35);
-  color: #00d2ff;
+  background: rgba(110, 168, 216, 0.15);
+  border: 1px solid rgba(110, 168, 216, 0.35);
+  color: #6ea8d8;
   padding: 0.1rem 0.35rem;
   border-radius: 4px;
   margin-left: 0.4rem;

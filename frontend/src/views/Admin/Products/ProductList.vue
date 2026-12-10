@@ -219,7 +219,7 @@ const handleDelete = async (prod: any) => {
 .sub-badge {
   display: inline-block;
   background: rgba(255, 85, 0, 0.12);
-  color: #ff7834;
+  color: #e59567;
   border: 1px solid rgba(255, 85, 0, 0.3);
   padding: 0.2rem 0.6rem;
   border-radius: 9999px;

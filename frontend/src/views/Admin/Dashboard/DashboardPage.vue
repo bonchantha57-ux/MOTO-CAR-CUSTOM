@@ -533,7 +533,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 0.3rem;
-  color: #ff7834;
+  color: #e59567;
   font-size: 0.8rem;
   font-weight: 600;
   text-decoration: none;
@@ -580,7 +580,7 @@ onUnmounted(() => {
   height: 32px;
   border-radius: 50%;
   background: rgba(255, 85, 0, 0.15);
-  color: #ff7834;
+  color: #e59567;
   font-weight: 800;
   display: flex;
   align-items: center;

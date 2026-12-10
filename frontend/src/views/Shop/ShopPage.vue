@@ -525,9 +525,9 @@ const addToCart = (product: any, e: Event) => {
 
 .sub-badge {
   display: inline-block;
-  background: rgba(249, 115, 22, 0.12);
-  color: #ff7834;
-  border: 1px solid rgba(249, 115, 22, 0.3);
+  background: rgba(217, 119, 66, 0.12);
+  color: #e59567;
+  border: 1px solid rgba(217, 119, 66, 0.3);
   padding: 0.2rem 0.6rem;
   border-radius: 9999px;
   font-size: 0.72rem;
@@ -558,9 +558,9 @@ const addToCart = (product: any, e: Event) => {
 }
 
 .mode-b2c {
-  background: rgba(249, 115, 22, 0.1);
-  border: 1px solid rgba(249, 115, 22, 0.3);
-  color: #ff7834;
+  background: rgba(217, 119, 66, 0.1);
+  border: 1px solid rgba(217, 119, 66, 0.3);
+  color: #e59567;
 }
 
 .mode-b2b {
@@ -640,7 +640,7 @@ const addToCart = (product: any, e: Event) => {
 .sort-selector:hover,
 .sort-selector:focus-within {
   border-color: var(--orange-500);
-  box-shadow: 0 0 14px rgba(249, 115, 22, 0.25);
+  box-shadow: 0 0 14px rgba(217, 119, 66, 0.25);
 }
 
 .sort-select {
@@ -655,7 +655,7 @@ const addToCart = (product: any, e: Event) => {
 }
 
 .sort-select option {
-  background-color: #0b1120 !important;
+  background-color: #181e2b !important;
   color: #ffffff !important;
   font-size: 0.88rem;
   padding: 10px 14px;
@@ -733,7 +733,7 @@ const addToCart = (product: any, e: Event) => {
 
 .filter-chip-btn:hover {
   background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(249, 115, 22, 0.35);
+  border-color: rgba(217, 119, 66, 0.35);
   color: #ffffff;
   transform: translateX(3px);
 }
@@ -743,11 +743,11 @@ const addToCart = (product: any, e: Event) => {
 }
 
 .filter-chip-btn.active {
-  background: rgba(249, 115, 22, 0.16);
+  background: rgba(217, 119, 66, 0.16);
   border-color: var(--orange-500);
-  color: #ff7834;
+  color: #e59567;
   font-weight: 700;
-  box-shadow: 0 0 15px rgba(249, 115, 22, 0.15);
+  box-shadow: 0 0 15px rgba(217, 119, 66, 0.15);
 }
 
 .filter-chip-btn.active .cat-dot {
@@ -782,7 +782,7 @@ const addToCart = (product: any, e: Event) => {
 
 .product-card:hover {
   transform: translateY(-5px);
-  border-color: rgba(249, 115, 22, 0.4);
+  border-color: rgba(217, 119, 66, 0.4);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
 }
 
@@ -840,7 +840,7 @@ const addToCart = (product: any, e: Event) => {
 
 .badge-viral,
 .badge-viral- {
-  background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+  background: linear-gradient(135deg, #ef4444 0%, #d97742 100%);
   box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
   animation: pulseGlow 2s infinite ease-in-out;
 }
@@ -902,7 +902,7 @@ const addToCart = (product: any, e: Event) => {
 }
 
 .card-category {
-  color: #ff7834;
+  color: #e59567;
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -1026,7 +1026,7 @@ const addToCart = (product: any, e: Event) => {
 .spinner {
   width: 34px;
   height: 34px;
-  border: 3px solid rgba(249, 115, 22, 0.2);
+  border: 3px solid rgba(217, 119, 66, 0.2);
   border-top-color: var(--orange-500);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;

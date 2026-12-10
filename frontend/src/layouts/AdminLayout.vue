@@ -400,7 +400,7 @@ const handleLogout = async () => {
               <button 
                 type="submit" 
                 :disabled="isSavingAdmin"
-                style="background: linear-gradient(135deg, var(--orange-500), #ff7700); border: none; color: white; padding: 0.65rem 1.4rem; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer;"
+                style="background: linear-gradient(135deg, var(--orange-500), #c26230); border: none; color: white; padding: 0.65rem 1.4rem; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer;"
               >
                 {{ isSavingAdmin ? 'Saving Changes...' : (langStore.t.admin?.saveAdminProfile || 'Save Admin Profile') }}
               </button>
@@ -466,8 +466,8 @@ const handleLogout = async () => {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  box-shadow: 0 0 15px rgba(249, 115, 22, 0.4);
-  border: 1px solid rgba(249, 115, 22, 0.5);
+  box-shadow: 0 0 15px rgba(217, 119, 66, 0.4);
+  border: 1px solid rgba(217, 119, 66, 0.5);
   flex-shrink: 0;
 }
 
@@ -540,9 +540,9 @@ const handleLogout = async () => {
 }
 
 .nav-item.router-link-active {
-  background: rgba(249, 115, 22, 0.15);
-  color: #ff7834;
-  border: 1px solid rgba(249, 115, 22, 0.3);
+  background: rgba(217, 119, 66, 0.15);
+  color: #e59567;
+  border: 1px solid rgba(217, 119, 66, 0.3);
   font-weight: 700;
 }
 
@@ -666,8 +666,8 @@ const handleLogout = async () => {
 }
 
 .lang-pill-btn:hover {
-  background: rgba(249, 115, 22, 0.1);
-  border-color: rgba(249, 115, 22, 0.35);
+  background: rgba(217, 119, 66, 0.1);
+  border-color: rgba(217, 119, 66, 0.35);
   color: #ffffff;
   transform: translateY(-1px);
 }
@@ -721,15 +721,15 @@ const handleLogout = async () => {
 }
 
 .lang-item:hover {
-  background: rgba(249, 115, 22, 0.12);
+  background: rgba(217, 119, 66, 0.12);
   color: var(--orange-500);
 }
 
 .lang-item.active {
-  background: rgba(249, 115, 22, 0.18);
+  background: rgba(217, 119, 66, 0.18);
   color: #ffffff;
   font-weight: 700;
-  border: 1px solid rgba(249, 115, 22, 0.3);
+  border: 1px solid rgba(217, 119, 66, 0.3);
 }
 
 .lang-item-flag {
@@ -801,7 +801,7 @@ const handleLogout = async () => {
 
 .admin-role {
   font-size: 0.68rem;
-  color: #ff7834;
+  color: #e59567;
 }
 
 .admin-page-content {

@@ -236,8 +236,8 @@ const handleB2bRegister = async () => {
 <style scoped>
 .b2b-register-card {
   background: rgba(13, 18, 29, 0.94);
-  border: 1px solid rgba(0, 210, 255, 0.4);
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(0, 210, 255, 0.15);
+  border: 1px solid rgba(110, 168, 216, 0.4);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(110, 168, 216, 0.15);
   border-radius: 16px;
   padding: 2.25rem 2rem;
   backdrop-filter: blur(20px);
@@ -254,9 +254,9 @@ const handleB2bRegister = async () => {
 
 .auth-tag.b2b-tag {
   display: inline-block;
-  background: rgba(0, 210, 255, 0.15);
-  border: 1px solid rgba(0, 210, 255, 0.4);
-  color: #00d2ff;
+  background: rgba(110, 168, 216, 0.15);
+  border: 1px solid rgba(110, 168, 216, 0.4);
+  color: #6ea8d8;
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -345,7 +345,7 @@ label {
 
 .input-wrapper input {
   width: 100%;
-  background: #080c14;
+  background: #141924;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 10px;
   padding: 0.75rem 0.9rem 0.75rem 2.6rem;
@@ -357,14 +357,14 @@ label {
 }
 
 .input-wrapper input:focus {
-  border-color: #00d2ff;
-  box-shadow: 0 0 15px rgba(0, 210, 255, 0.25);
-  background: #090e18;
+  border-color: #6ea8d8;
+  box-shadow: 0 0 15px rgba(110, 168, 216, 0.25);
+  background: #161c28;
 }
 
 .b2b-perks-box {
-  background: rgba(0, 210, 255, 0.08);
-  border: 1px solid rgba(0, 210, 255, 0.2);
+  background: rgba(110, 168, 216, 0.08);
+  border: 1px solid rgba(110, 168, 216, 0.2);
   border-radius: 8px;
   padding: 0.75rem 1rem;
   display: flex;
@@ -382,7 +382,7 @@ label {
 }
 
 .text-cyan {
-  color: #00d2ff;
+  color: #6ea8d8;
 }
 
 /* Submit Button */
@@ -406,7 +406,7 @@ label {
 .btn-submit-b2b:hover:not(:disabled) {
   background: #0095de;
   transform: translateY(-2px);
-  box-shadow: 0 6px 25px rgba(0, 210, 255, 0.5);
+  box-shadow: 0 6px 25px rgba(110, 168, 216, 0.5);
 }
 
 .btn-submit-b2b:disabled {
@@ -449,7 +449,7 @@ label {
 }
 
 .login-link {
-  color: #00d2ff;
+  color: #6ea8d8;
   font-weight: 700;
   margin-left: 0.35rem;
 }
