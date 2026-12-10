@@ -30,10 +30,18 @@ services:
         value: sync
       - key: FILESYSTEM_DISK
         value: local
-      # Default uses SQLite so the first deploy works immediately.
-      # For permanent cloud data (Free forever), set DB_CONNECTION=mysql (TiDB Cloud / Aiven)
-      # or DB_CONNECTION=pgsql (Neon / Supabase) and add DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD in Render Dashboard.
+      # Connected to permanent Free-forever Neon PostgreSQL (Singapore) via Render Environment Variables
       - key: DB_CONNECTION
-        value: sqlite
+        value: pgsql
+      - key: DB_SSLMODE
+        value: require
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "5432"
       - key: DB_DATABASE
-        value: /var/www/html/database/database.sqlite
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
