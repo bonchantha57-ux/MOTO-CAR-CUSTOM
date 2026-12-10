@@ -5,8 +5,11 @@ import router from './router'
 import App from './App.vue'
 import './style.css'
 
-// Configure global Axios baseURL so all direct axios.get('/api/v1/...') calls reach the Railway backend
-const rawApiUrl = (import.meta.env.VITE_API_BASE_URL as string) || 'https://moto-car-custom-production.up.railway.app'
+// Configure global Axios baseURL so all direct axios.get('/api/v1/...') calls reach the Render backend
+const envApiUrl = (import.meta.env.VITE_API_BASE_URL as string) || ''
+const rawApiUrl = (!envApiUrl || envApiUrl.includes('railway.app'))
+  ? 'https://motocar-custom-api.onrender.com'
+  : envApiUrl
 axios.defaults.baseURL = rawApiUrl.replace(/\/api\/?$/, '').replace(/\/$/, '')
 
 // Attach auth token to all axios calls automatically
