@@ -203,15 +203,15 @@ body.theme-light .lang-item.active {
 
 /* Main Header */
 body.theme-light .main-header {
-  background: rgba(255, 255, 255, 0.98) !important;
-  border-bottom: 1px solid #e2e8f0 !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03) !important;
+  background: rgba(244, 246, 249, 0.97) !important;
+  border-bottom: 1px solid #dce2ec !important;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04) !important;
 }
 
 body.theme-light .sub-nav {
-  background: #ffffff !important;
-  border-top: 1px solid #f1f5f9 !important;
-  border-bottom: 1px solid #e2e8f0 !important;
+  background: #f0f3f7 !important;
+  border-top: 1px solid #e4e9f0 !important;
+  border-bottom: 1px solid #d5dce6 !important;
 }
 
 body.theme-light .nav-tab {
@@ -327,73 +327,94 @@ body.theme-light .custom-select {
 
 /* =====================================================================
    HERO SHOWROOM SECTION - EYE COMFORT & CINEMATIC PRESTIGE
-   The hero showroom maintains dramatic studio contrast so vehicles shine
-   and users NEVER suffer from blinding white glare ("រយះភ្នែក").
+   Sleek frosted obsidian glass cards sit naturally on the dark hero
+   stage so there is NEVER a harsh white box clashing with the hero.
    ===================================================================== */
 body.theme-light .hero-section {
   position: relative !important;
 }
 
 body.theme-light .fitment-engine-card {
-  background: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
-  box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.15) !important;
+  background: rgba(22, 28, 40, 0.86) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1px solid rgba(226, 232, 240, 0.14) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 22px 50px -12px rgba(0, 0, 0, 0.55) !important;
+  color: #e2e8f0 !important;
 }
 
-body.theme-light .card-header-bar {
-  border-bottom: 1px solid #e2e8f0 !important;
+body.theme-light .fitment-engine-card .card-header-bar {
+  border-bottom: 1px solid rgba(226, 232, 240, 0.1) !important;
 }
 
-body.theme-light .header-title-box h3 {
-  color: #0f172a !important;
+body.theme-light .fitment-engine-card .header-title-box h3 {
+  color: #f1f5f9 !important;
   font-weight: 800 !important;
 }
 
-body.theme-light .header-title-box p {
-  color: #334155 !important;
+body.theme-light .fitment-engine-card .header-title-box p {
+  color: #94a3b8 !important;
+  font-weight: 500 !important;
+}
+
+body.theme-light .fitment-engine-card .type-pill-switch {
+  background: rgba(15, 20, 30, 0.72) !important;
+  border: 1px solid rgba(226, 232, 240, 0.12) !important;
+}
+
+body.theme-light .fitment-engine-card .type-pill-switch button {
+  color: #cbd5e1 !important;
   font-weight: 600 !important;
 }
 
-body.theme-light .type-pill-switch {
-  background: #f1f5f9 !important;
-  border: 1px solid #cbd5e1 !important;
+body.theme-light .fitment-engine-card .type-pill-switch button.active {
+  background: #d97742 !important;
+  color: #f8fafc !important;
+  box-shadow: 0 4px 12px rgba(217, 119, 66, 0.28) !important;
 }
 
-body.theme-light .type-pill-switch button {
-  color: #334155 !important;
+body.theme-light .fitment-engine-card .fitment-grid-inputs label {
+  color: #cbd5e1 !important;
   font-weight: 600 !important;
+  font-size: 0.82rem !important;
 }
 
-body.theme-light .type-pill-switch button.active {
-  background: #c26230 !important;
-  color: #ffffff !important;
-  box-shadow: 0 4px 12px rgba(194, 98, 48, 0.3) !important;
+body.theme-light .fitment-engine-card .custom-input,
+body.theme-light .fitment-engine-card .custom-select {
+  background: rgba(15, 20, 30, 0.86) !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(226, 232, 240, 0.16) !important;
+  color-scheme: dark !important;
 }
 
-body.theme-light .fitment-grid-inputs label {
-  color: #0f172a !important;
-  font-weight: 700 !important;
-  font-size: 0.85rem !important;
+body.theme-light .fitment-engine-card .custom-select option {
+  background-color: #161c28 !important;
+  color: #e2e8f0 !important;
 }
 
 body.theme-light .hero-stats-row {
-  background: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
-  box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.1) !important;
+  background: rgba(22, 28, 40, 0.76) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1px solid rgba(226, 232, 240, 0.12) !important;
+  border-radius: 16px !important;
+  padding: 1.25rem 2.5rem !important;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.45) !important;
 }
 
-body.theme-light .stat-number {
-  color: #0f172a !important;
+body.theme-light .hero-stats-row .stat-number {
+  color: #f1f5f9 !important;
   font-weight: 900 !important;
 }
 
-body.theme-light .stat-caption {
-  color: #334155 !important;
-  font-weight: 600 !important;
+body.theme-light .hero-stats-row .stat-caption {
+  color: #94a3b8 !important;
+  font-weight: 500 !important;
 }
 
-body.theme-light .stat-sep {
-  background: #cbd5e1 !important;
+body.theme-light .hero-stats-row .stat-sep {
+  background: rgba(226, 232, 240, 0.14) !important;
 }
 
 /* Categories, Products, and Garages in Light Mode */

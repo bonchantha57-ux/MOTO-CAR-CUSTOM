@@ -790,6 +790,11 @@ const applyFitmentSearch = () => {
   justify-content: center;
   align-items: center;
   gap: 3.5rem;
+  padding: 1.25rem 2.5rem;
+  border-radius: 16px;
+  background: rgba(22, 28, 40, 0.72);
+  border: 1px solid rgba(226, 232, 240, 0.1);
+  backdrop-filter: blur(12px);
 }
 
 .stat-box {
