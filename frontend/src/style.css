@@ -417,32 +417,56 @@ body.theme-light .hero-stats-row .stat-sep {
   background: rgba(226, 232, 240, 0.14) !important;
 }
 
-/* Categories, Products, and Garages in Light Mode */
+/* Categories, Products, and Garages in Light Mode — Warm Stone & Soft Alabaster */
 body.theme-light .categories-section {
-  background: #f8fafc !important;
+  background: #eceff4 !important;
+  border-bottom: 1px solid #d9e0ea !important;
 }
 
 body.theme-light .sub-label {
-  color: #c26230 !important;
+  color: #b85a2b !important;
 }
 
 body.theme-light .title-heading {
-  color: #0f172a !important;
+  color: #1e293b !important;
+}
+
+body.theme-light .explore-all-link {
+  color: #2b6cb0 !important;
+  font-weight: 700 !important;
+}
+
+body.theme-light .explore-all-link:hover {
+  color: #b85a2b !important;
+}
+
+body.theme-light .wholesale-indicator-pill {
+  background: #f8f9fb !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #334155 !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+}
+
+body.theme-light .wholesale-indicator-pill.b2b-active {
+  background: #e6f2fb !important;
+  border-color: #6ea8d8 !important;
+  color: #1d5d93 !important;
 }
 
 body.theme-light .cat-tile {
-  background: #ffffff !important;
-  border: 1px solid #e2e8f0 !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04) !important;
+  background: #f9fafc !important;
+  border: 1px solid #d5dce6 !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05) !important;
 }
 
 body.theme-light .cat-tile:hover {
-  box-shadow: 0 12px 30px rgba(217, 119, 66, 0.12) !important;
+  background: #ffffff !important;
+  box-shadow: 0 12px 26px rgba(194, 98, 48, 0.12) !important;
   border-color: #d97742 !important;
 }
 
 body.theme-light .cat-tile-title {
-  color: #0f172a !important;
+  color: #1e293b !important;
 }
 
 body.theme-light .cat-tile-count {
@@ -450,26 +474,39 @@ body.theme-light .cat-tile-count {
 }
 
 body.theme-light .products-section {
-  background: #f1f5f9 !important;
+  background: #e4e8f0 !important;
+  border-bottom: 1px solid #d3dbe6 !important;
 }
 
 body.theme-light .product-item-card {
-  background: #ffffff !important;
-  border: 1px solid #e2e8f0 !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05) !important;
+  background: #f9fafc !important;
+  border: 1px solid #d5dce6 !important;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06) !important;
 }
 
 body.theme-light .product-item-card:hover {
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1) !important;
-  border-color: #cbd5e1 !important;
+  background: #ffffff !important;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.1) !important;
+  border-color: #b8c4d4 !important;
 }
 
 body.theme-light .product-name-link {
-  color: #0f172a !important;
+  color: #1e293b !important;
 }
 
 body.theme-light .product-name-link:hover {
-  color: #d97742 !important;
+  color: #c26230 !important;
+}
+
+body.theme-light .price-value,
+body.theme-light .price-currency {
+  color: #1e293b !important;
+}
+
+body.theme-light .price-tag {
+  background: #edf1f7 !important;
+  color: #475569 !important;
+  border-color: #d5dce6 !important;
 }
 
 body.theme-light .vehicle-compatibility {
@@ -477,7 +514,7 @@ body.theme-light .vehicle-compatibility {
 }
 
 body.theme-light .rating-score {
-  color: #0f172a !important;
+  color: #1e293b !important;
 }
 
 body.theme-light .rating-count {
@@ -485,7 +522,7 @@ body.theme-light .rating-count {
 }
 
 body.theme-light .btn-view-spec {
-  background: #f1f5f9 !important;
+  background: #edf1f7 !important;
   border: 1px solid #cbd5e1 !important;
   color: #334155 !important;
 }
@@ -496,19 +533,19 @@ body.theme-light .btn-view-spec:hover {
 }
 
 body.theme-light .fitment-chip {
-  background: rgba(255, 255, 255, 0.95) !important;
+  background: rgba(248, 250, 252, 0.94) !important;
   color: #15803d !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
 }
 
 body.theme-light .garages-section {
-  background: #f8fafc !important;
+  background: #eceff4 !important;
 }
 
 body.theme-light .garage-station-card {
-  background: #ffffff !important;
-  border: 1px solid #e2e8f0 !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05) !important;
+  background: #f9fafc !important;
+  border: 1px solid #d5dce6 !important;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05) !important;
 }
 
 body.theme-light .station-name {
@@ -631,8 +668,8 @@ body.theme-light .sort-dropdown select {
 }
 
 body.theme-light .site-footer {
-  background: #ffffff !important;
-  border-top: 1px solid #e2e8f0 !important;
+  background: #e4e8f0 !important;
+  border-top: 1px solid #d3dbe6 !important;
   color: #475569 !important;
 }
 

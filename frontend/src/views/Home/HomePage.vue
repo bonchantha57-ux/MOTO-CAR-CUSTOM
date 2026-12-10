@@ -59,11 +59,11 @@ const selectedYear = ref('')
 const makes = ref(['Honda', 'Ducati', 'Yamaha', 'Kawasaki', 'BMW Motorrad', 'Ford Performance', 'Porsche', 'Toyota GR'])
 
 const categoryMetaMap: Record<string, { icon: any, accent: string }> = {
-  'exhaust-systems': { icon: Flame, accent: 'var(--orange-500)' },
+  'exhaust-systems': { icon: Flame, accent: '#d97742' },
   'performance-brakes': { icon: Disc, accent: '#d46a6a' },
-  'suspension-coilovers': { icon: SlidersHorizontal, accent: '#dfb15b' },
-  'forged-wheels': { icon: CircleDot, accent: '#9d7cd8' },
-  'carbon-aerodynamics': { icon: Zap, accent: 'var(--cyan-400)' },
+  'suspension-coilovers': { icon: SlidersHorizontal, accent: '#d49d3b' },
+  'forged-wheels': { icon: CircleDot, accent: '#8b6fc7' },
+  'carbon-aerodynamics': { icon: Zap, accent: '#528ec2' },
 }
 
 const categories = ref<any[]>(defaultCategories.map((c) => {
