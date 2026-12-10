@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::disableForeignKeyConstraints();
         // Partner Garages
+        if (!Schema::hasTable('partner_garages')) {
         Schema::create('partner_garages', function (Blueprint $table) {
             $table->id();
             $table->foreignId('owner_user_id')->nullable()->constrained('users')->nullOnDelete();
@@ -61,14 +62,16 @@ return new class extends Migration
             $table->softDeletes();
             
         });
+        }
 
         // Installation Bookings
+        if (!Schema::hasTable('garage_bookings')) {
         Schema::create('garage_bookings', function (Blueprint $table) {
             $table->id();
             $table->string('booking_number')->unique(); // MCB-2024-001
             $table->foreignId('user_id')->constrained()->restrictOnDelete();
             $table->foreignId('partner_garage_id')->constrained()->restrictOnDelete();
-            $table->foreignId('order_id')->nullable()->constrained()->nullOnDelete();
+            $table->unsignedBigInteger('order_id')->nullable()->index();
             
             // Vehicle
             $table->foreignId('user_garage_id')->nullable()->constrained()->nullOnDelete();
@@ -95,8 +98,10 @@ return new class extends Migration
             
             $table->timestamps();
         });
+        }
 
         // B2B Client Profiles
+        if (!Schema::hasTable('b2b_profiles')) {
         Schema::create('b2b_profiles', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->unique()->constrained()->cascadeOnDelete();
@@ -123,13 +128,15 @@ return new class extends Migration
             
             $table->timestamps();
         });
+        }
 
         // RFQ (Request for Quote)
+        if (!Schema::hasTable('rfq_requests')) {
         Schema::create('rfq_requests', function (Blueprint $table) {
             $table->id();
             $table->string('rfq_number')->unique(); // RFQ-2024-001
             $table->foreignId('user_id')->constrained()->restrictOnDelete();
-            $table->foreignId('product_id')->nullable()->constrained()->nullOnDelete();
+            $table->unsignedBigInteger('product_id')->nullable()->index();
             $table->string('product_name')->nullable(); // if product no longer exists
             $table->integer('quantity');
             $table->text('requirements')->nullable();
@@ -143,17 +150,19 @@ return new class extends Migration
             $table->text('admin_notes')->nullable();
             $table->timestamp('quoted_at')->nullable();
             $table->timestamp('expires_at')->nullable();
-            $table->foreignId('order_id')->nullable()->constrained()->nullOnDelete(); // After conversion
+            $table->unsignedBigInteger('order_id')->nullable()->index(); // After conversion
             
             $table->timestamps();
         });
+        }
 
         // Reviews
+        if (!Schema::hasTable('product_reviews')) {
         Schema::create('product_reviews', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('product_id')->constrained()->cascadeOnDelete();
+            $table->unsignedBigInteger('product_id')->index();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('order_id')->nullable()->constrained()->nullOnDelete();
+            $table->unsignedBigInteger('order_id')->nullable()->index();
             $table->integer('rating'); // 1-5
             $table->string('title')->nullable();
             $table->text('body')->nullable();
@@ -161,8 +170,10 @@ return new class extends Migration
             $table->enum('status', ['pending', 'approved', 'flagged', 'rejected'])->default('pending');
             $table->timestamps();
         });
+        }
 
         // Garage Reviews
+        if (!Schema::hasTable('garage_reviews')) {
         Schema::create('garage_reviews', function (Blueprint $table) {
             $table->id();
             $table->foreignId('partner_garage_id')->constrained()->cascadeOnDelete();
@@ -173,6 +184,7 @@ return new class extends Migration
             $table->enum('status', ['pending', 'approved', 'flagged'])->default('pending');
             $table->timestamps();
         });
+        }
         Schema::enableForeignKeyConstraints();
     }
 
