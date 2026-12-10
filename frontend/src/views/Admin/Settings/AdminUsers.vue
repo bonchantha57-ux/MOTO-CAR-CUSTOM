@@ -631,7 +631,7 @@ const handleDeleteUser = async (user: any) => {
 .sub-badge {
   display: inline-block;
   background: rgba(255, 85, 0, 0.12);
-  color: #e59567;
+  color: #60a5fa;
   border: 1px solid rgba(255, 85, 0, 0.3);
   padding: 0.2rem 0.6rem;
   border-radius: 9999px;
@@ -769,7 +769,7 @@ const handleDeleteUser = async (user: any) => {
 .role-tab.active {
   background: rgba(255, 85, 0, 0.15);
   border-color: #ff5500;
-  color: #e59567;
+  color: #60a5fa;
   font-weight: 700;
 }
 
@@ -818,7 +818,7 @@ const handleDeleteUser = async (user: any) => {
   height: 34px;
   border-radius: 50%;
   background: rgba(255, 85, 0, 0.15);
-  color: #e59567;
+  color: #60a5fa;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -897,7 +897,7 @@ const handleDeleteUser = async (user: any) => {
 
 .btn-password {
   background: rgba(255, 85, 0, 0.15);
-  color: #e59567;
+  color: #60a5fa;
   border: 1px solid rgba(255, 85, 0, 0.3);
 }
 

@@ -989,7 +989,7 @@ const resetFilters = () => {
 .sub-badge {
   display: inline-block;
   background: rgba(255, 85, 0, 0.12);
-  color: #e59567;
+  color: #60a5fa;
   border: 1px solid rgba(255, 85, 0, 0.3);
   padding: 0.2rem 0.6rem;
   border-radius: 9999px;
@@ -1076,7 +1076,7 @@ const resetFilters = () => {
   gap: 0.45rem;
   background: rgba(255, 85, 0, 0.15);
   border: 1px solid rgba(255, 85, 0, 0.35);
-  color: #e59567;
+  color: #60a5fa;
   padding: 0.65rem 1.15rem;
   border-radius: 8px;
   font-weight: 700;
@@ -1232,7 +1232,7 @@ const resetFilters = () => {
 .btn-preset:hover, .btn-preset.active {
   background: rgba(255, 85, 0, 0.15);
   border-color: rgba(255, 85, 0, 0.4);
-  color: #e59567;
+  color: #60a5fa;
 }
 
 .filter-summary-info {
@@ -1365,7 +1365,7 @@ const resetFilters = () => {
 .badge-annual-total {
   background: rgba(255, 85, 0, 0.12);
   border: 1px solid rgba(255, 85, 0, 0.3);
-  color: #e59567;
+  color: #60a5fa;
   padding: 0.4rem 0.9rem;
   border-radius: 8px;
   font-size: 0.82rem;
@@ -1657,7 +1657,7 @@ const resetFilters = () => {
 }
 
 .item-price-tag {
-  color: #e59567;
+  color: #60a5fa;
   font-size: 0.72rem;
   font-weight: 600;
 }
@@ -1673,7 +1673,7 @@ const resetFilters = () => {
 
 .b2c-tag {
   background: rgba(255, 85, 0, 0.12);
-  color: #e59567;
+  color: #60a5fa;
   border: 1px solid rgba(255, 85, 0, 0.3);
 }
 
@@ -1839,7 +1839,7 @@ const resetFilters = () => {
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: #e59567;
+  color: #60a5fa;
 }
 
 .modal-order-num {

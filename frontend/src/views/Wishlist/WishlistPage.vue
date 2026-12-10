@@ -236,7 +236,7 @@ const viewProduct = (slug: string) => {
 .btn-move-all:hover {
   background: #ff6a1f;
   transform: translateY(-2px);
-  box-shadow: 0 4px 18px rgba(217, 119, 66, 0.4);
+  box-shadow: 0 4px 18px rgba(59, 130, 246, 0.4);
 }
 
 .btn-clear-wishlist {
@@ -276,8 +276,8 @@ const viewProduct = (slug: string) => {
   height: 90px;
   margin: 0 auto 1.5rem;
   border-radius: 50%;
-  background: rgba(217, 119, 66, 0.1);
-  border: 1px solid rgba(217, 119, 66, 0.25);
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.25);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -308,14 +308,14 @@ const viewProduct = (slug: string) => {
   font-size: 0.92rem;
   padding: 0.85rem 1.75rem;
   border-radius: 8px;
-  box-shadow: 0 4px 20px rgba(217, 119, 66, 0.35);
+  box-shadow: 0 4px 20px rgba(59, 130, 246, 0.35);
   transition: all 0.2s;
 }
 
 .btn-explore-catalog:hover {
   background: #ff6a1f;
   transform: translateY(-2px);
-  box-shadow: 0 6px 25px rgba(217, 119, 66, 0.5);
+  box-shadow: 0 6px 25px rgba(59, 130, 246, 0.5);
 }
 
 /* Wishlist Grid */
@@ -338,7 +338,7 @@ const viewProduct = (slug: string) => {
 
 .wishlist-item-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(217, 119, 66, 0.4);
+  border-color: rgba(59, 130, 246, 0.4);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
 }
 
@@ -405,7 +405,7 @@ const viewProduct = (slug: string) => {
 
 .badge-viral,
 .badge-viral- {
-  background: linear-gradient(135deg, #ef4444 0%, #d97742 100%);
+  background: linear-gradient(135deg, #ef4444 0%, #3b82f6 100%);
   box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
 }
 
@@ -519,7 +519,7 @@ const viewProduct = (slug: string) => {
 .btn-card-cart:hover {
   background: #ff6a1f;
   transform: translateY(-2px);
-  box-shadow: 0 4px 15px rgba(217, 119, 66, 0.35);
+  box-shadow: 0 4px 15px rgba(59, 130, 246, 0.35);
 }
 
 .text-orange { color: var(--orange-500); }

@@ -514,9 +514,9 @@ watch(() => route.params.orderNumber, (newCode) => {
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
-  color: #e59567;
-  background: rgba(217, 119, 66, 0.12);
-  border: 1px solid rgba(217, 119, 66, 0.3);
+  color: #60a5fa;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.3);
   padding: 0.3rem 0.8rem;
   border-radius: 9999px;
   margin-bottom: 0.8rem;
@@ -556,7 +556,7 @@ watch(() => route.params.orderNumber, (newCode) => {
 
 .search-box:focus-within {
   border-color: var(--orange-500);
-  box-shadow: 0 0 25px rgba(217, 119, 66, 0.3);
+  box-shadow: 0 0 25px rgba(59, 130, 246, 0.3);
 }
 
 .track-input {
@@ -585,7 +585,7 @@ watch(() => route.params.orderNumber, (newCode) => {
 
 .btn-track:hover {
   background: #ff6a1f;
-  box-shadow: 0 4px 15px rgba(217, 119, 66, 0.4);
+  box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
 }
 
 .error-banner {
@@ -607,7 +607,7 @@ watch(() => route.params.orderNumber, (newCode) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: linear-gradient(90deg, rgba(14, 165, 233, 0.22) 0%, rgba(217, 119, 66, 0.18) 100%);
+  background: linear-gradient(90deg, rgba(14, 165, 233, 0.22) 0%, rgba(59, 130, 246, 0.18) 100%);
   border: 1px solid rgba(14, 165, 233, 0.4);
   box-shadow: 0 8px 32px rgba(14, 165, 233, 0.25);
   backdrop-filter: blur(12px);
@@ -620,7 +620,7 @@ watch(() => route.params.orderNumber, (newCode) => {
 
 @keyframes toast-glow {
   0% { box-shadow: 0 0 15px rgba(14, 165, 233, 0.2); }
-  100% { box-shadow: 0 0 25px rgba(217, 119, 66, 0.35); }
+  100% { box-shadow: 0 0 25px rgba(59, 130, 246, 0.35); }
 }
 
 .toast-left {
@@ -767,7 +767,7 @@ watch(() => route.params.orderNumber, (newCode) => {
 
 .btn-clear-track:hover {
   background: #ff6a1f;
-  box-shadow: 0 4px 15px rgba(217, 119, 66, 0.4);
+  box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
 }
 
 .btn-deleted-shop {
@@ -822,9 +822,9 @@ watch(() => route.params.orderNumber, (newCode) => {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  background: rgba(217, 119, 66, 0.12);
-  color: #d97742;
-  border: 1.5px solid rgba(217, 119, 66, 0.4);
+  background: rgba(59, 130, 246, 0.12);
+  color: #3b82f6;
+  border: 1.5px solid rgba(59, 130, 246, 0.4);
   padding: 0.55rem 1rem;
   border-radius: 8px;
   font-weight: 800;
@@ -834,10 +834,10 @@ watch(() => route.params.orderNumber, (newCode) => {
 }
 
 .btn-tracking-invoice:hover {
-  background: #d97742;
+  background: #3b82f6;
   color: #ffffff;
   transform: translateY(-1px);
-  box-shadow: 0 4px 15px rgba(217, 119, 66, 0.35);
+  box-shadow: 0 4px 15px rgba(59, 130, 246, 0.35);
 }
 
 .top-tag-row {
@@ -1014,17 +1014,17 @@ watch(() => route.params.orderNumber, (newCode) => {
 }
 
 .step-active .step-circle {
-  background: rgba(217, 119, 66, 0.2);
+  background: rgba(59, 130, 246, 0.2);
   border-color: var(--orange-500);
-  color: #e59567;
-  box-shadow: 0 0 16px rgba(217, 119, 66, 0.6);
+  color: #60a5fa;
+  box-shadow: 0 0 16px rgba(59, 130, 246, 0.6);
   animation: pulse-ring 2s infinite ease-in-out;
 }
 
 @keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgba(217, 119, 66, 0.7); }
-  70% { box-shadow: 0 0 0 10px rgba(217, 119, 66, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(217, 119, 66, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+  70% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
 }
 
 .step-cancelled .step-circle {
@@ -1235,7 +1235,7 @@ watch(() => route.params.orderNumber, (newCode) => {
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  background: rgba(217, 119, 66, 0.12);
+  background: rgba(59, 130, 246, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1316,8 +1316,8 @@ watch(() => route.params.orderNumber, (newCode) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(217, 119, 66, 0.12);
-  border: 1px solid rgba(217, 119, 66, 0.3);
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.3);
   color: var(--orange-500);
   padding: 0.75rem 1rem;
   border-radius: 8px;
@@ -1328,7 +1328,7 @@ watch(() => route.params.orderNumber, (newCode) => {
 }
 
 .btn-garage-link:hover {
-  background: rgba(217, 119, 66, 0.22);
+  background: rgba(59, 130, 246, 0.22);
 }
 
 /* Empty State */
@@ -1343,12 +1343,12 @@ watch(() => route.params.orderNumber, (newCode) => {
   width: 88px;
   height: 88px;
   border-radius: 50%;
-  background: rgba(217, 119, 66, 0.12);
+  background: rgba(59, 130, 246, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 auto 1.5rem;
-  box-shadow: 0 0 30px rgba(217, 119, 66, 0.2);
+  box-shadow: 0 0 30px rgba(59, 130, 246, 0.2);
 }
 
 .empty-track-state h3 {

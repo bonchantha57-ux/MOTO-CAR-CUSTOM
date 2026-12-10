@@ -621,7 +621,7 @@ const handleBuyNow = () => {
 .spinner {
   width: 40px;
   height: 40px;
-  border: 3px solid rgba(217, 119, 66, 0.2);
+  border: 3px solid rgba(59, 130, 246, 0.2);
   border-top-color: var(--orange-500);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -734,7 +734,7 @@ const handleBuyNow = () => {
 
 .thumb-btn.active {
   border-color: var(--orange-500);
-  box-shadow: 0 0 12px rgba(217, 119, 66, 0.4);
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
 }
 
 .thumb-btn img {
@@ -789,9 +789,9 @@ const handleBuyNow = () => {
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  background: rgba(217, 119, 66, 0.15);
-  border: 1px solid rgba(217, 119, 66, 0.3);
-  color: #e59567;
+  background: rgba(59, 130, 246, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  color: #60a5fa;
   font-size: 0.78rem;
   font-weight: 700;
   padding: 0.25rem 0.65rem;
@@ -1006,8 +1006,8 @@ const handleBuyNow = () => {
 
 .installation-option-card.selected {
   border-color: var(--orange-500);
-  background: rgba(217, 119, 66, 0.05);
-  box-shadow: 0 0 15px rgba(217, 119, 66, 0.15);
+  background: rgba(59, 130, 246, 0.05);
+  box-shadow: 0 0 15px rgba(59, 130, 246, 0.15);
 }
 
 .install-check-label {
@@ -1048,8 +1048,8 @@ const handleBuyNow = () => {
 .install-chip {
   font-size: 0.65rem;
   font-weight: 800;
-  background: rgba(217, 119, 66, 0.2);
-  color: #e59567;
+  background: rgba(59, 130, 246, 0.2);
+  color: #60a5fa;
   padding: 0.15rem 0.45rem;
   border-radius: 4px;
 }
@@ -1070,7 +1070,7 @@ const handleBuyNow = () => {
 
 .garage-select-label {
   font-size: 0.75rem;
-  color: #e59567;
+  color: #60a5fa;
   font-weight: 600;
 }
 
@@ -1139,7 +1139,7 @@ const handleBuyNow = () => {
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  background: linear-gradient(135deg, var(--orange-500) 0%, #c26230 100%);
+  background: linear-gradient(135deg, var(--orange-500) 0%, #2563eb 100%);
   color: white;
   border: none;
   padding: 0.85rem 1.5rem;
@@ -1147,13 +1147,13 @@ const handleBuyNow = () => {
   font-weight: 700;
   font-size: 0.92rem;
   cursor: pointer;
-  box-shadow: 0 4px 18px rgba(217, 119, 66, 0.35);
+  box-shadow: 0 4px 18px rgba(59, 130, 246, 0.35);
   transition: all 0.25s;
 }
 
 .btn-add-cart:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 24px rgba(217, 119, 66, 0.5);
+  box-shadow: 0 6px 24px rgba(59, 130, 246, 0.5);
 }
 
 .btn-buy-now {
@@ -1251,7 +1251,7 @@ const handleBuyNow = () => {
 
 .badge-viral,
 .badge-viral- {
-  background: linear-gradient(135deg, #ef4444, #d97742);
+  background: linear-gradient(135deg, #ef4444, #3b82f6);
   box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
 }
 
@@ -1317,7 +1317,7 @@ const handleBuyNow = () => {
 .tab-btn.active {
   color: var(--orange-500);
   border-bottom-color: var(--orange-500);
-  background: rgba(217, 119, 66, 0.05);
+  background: rgba(59, 130, 246, 0.05);
 }
 
 .tab-content-body {
@@ -1384,7 +1384,7 @@ const handleBuyNow = () => {
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.1em;
-  color: #e59567;
+  color: #60a5fa;
   margin-bottom: 0.35rem;
   display: block;
 }
@@ -1420,7 +1420,7 @@ const handleBuyNow = () => {
 
 .rel-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(217, 119, 66, 0.4);
+  border-color: rgba(59, 130, 246, 0.4);
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
 }
 
@@ -1454,7 +1454,7 @@ const handleBuyNow = () => {
 
 .rel-cat {
   font-size: 0.7rem;
-  color: #e59567;
+  color: #60a5fa;
   text-transform: uppercase;
   font-weight: 700;
 }

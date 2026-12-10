@@ -288,7 +288,7 @@ const printInvoice = () => {
   background: #0d121d;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 16px;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(217, 119, 66, 0.15);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(59, 130, 246, 0.15);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -327,8 +327,8 @@ const printInvoice = () => {
   font-family: monospace;
   font-size: 0.85rem;
   font-weight: 700;
-  color: #d97742;
-  background: rgba(217, 119, 66, 0.12);
+  color: #3b82f6;
+  background: rgba(59, 130, 246, 0.12);
   padding: 0.25rem 0.6rem;
   border-radius: 6px;
 }
@@ -343,7 +343,7 @@ const printInvoice = () => {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  background: linear-gradient(135deg, #d97742, #c26230);
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
   color: #fff;
   border: none;
   padding: 0.5rem 1rem;
@@ -356,7 +356,7 @@ const printInvoice = () => {
 
 .btn-print:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 15px rgba(217, 119, 66, 0.4);
+  box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
 }
 
 .btn-close {
@@ -422,7 +422,7 @@ const printInvoice = () => {
 }
 
 .badge-custom {
-  background: #d97742;
+  background: #3b82f6;
   color: #fff;
   font-size: 0.65rem;
   padding: 0.15rem 0.4rem;
@@ -474,7 +474,7 @@ const printInvoice = () => {
 .invoice-khmer-title {
   font-family: 'Kantumruy Pro', sans-serif;
   font-size: 0.82rem;
-  color: #d97742;
+  color: #3b82f6;
   display: block;
   font-weight: 700;
 }
@@ -538,7 +538,7 @@ const printInvoice = () => {
 
 .sheet-divider {
   height: 2px;
-  background: linear-gradient(90deg, #d97742, #e2e8f0);
+  background: linear-gradient(90deg, #3b82f6, #e2e8f0);
   margin: 1.25rem 0;
 }
 
@@ -567,7 +567,7 @@ const printInvoice = () => {
 .party-label {
   font-size: 0.7rem;
   font-weight: 800;
-  color: #d97742;
+  color: #3b82f6;
   letter-spacing: 0.5px;
   display: block;
   margin-bottom: 0.35rem;
@@ -772,7 +772,7 @@ const printInvoice = () => {
 .total-usd {
   font-size: 1.25rem;
   font-weight: 900;
-  color: #c26230;
+  color: #2563eb;
 }
 
 /* Sheet Footer */
@@ -790,7 +790,7 @@ const printInvoice = () => {
 
 .stamp-seal {
   display: inline-block;
-  border: 2px dashed #c26230;
+  border: 2px dashed #2563eb;
   border-radius: 50%;
   padding: 4px;
   transform: rotate(-10deg);
@@ -799,13 +799,13 @@ const printInvoice = () => {
 .seal-inner {
   width: 90px;
   height: 90px;
-  border: 1px solid #c26230;
+  border: 1px solid #2563eb;
   border-radius: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #c26230;
+  color: #2563eb;
 }
 
 .seal-title {
@@ -816,8 +816,8 @@ const printInvoice = () => {
 .seal-verified {
   font-size: 0.7rem;
   font-weight: 900;
-  border-top: 1px solid #c26230;
-  border-bottom: 1px solid #c26230;
+  border-top: 1px solid #2563eb;
+  border-bottom: 1px solid #2563eb;
   padding: 1px 0;
   margin: 2px 0;
 }

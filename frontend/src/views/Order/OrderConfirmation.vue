@@ -361,9 +361,9 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  background: rgba(217, 119, 66, 0.15);
-  color: #d97742;
-  border: 1.5px solid rgba(217, 119, 66, 0.5);
+  background: rgba(59, 130, 246, 0.15);
+  color: #3b82f6;
+  border: 1.5px solid rgba(59, 130, 246, 0.5);
   padding: 0.9rem 1.8rem;
   border-radius: 10px;
   font-weight: 800;
@@ -373,30 +373,30 @@ onMounted(() => {
 }
 
 .btn-invoice-confirm:hover {
-  background: #d97742;
+  background: #3b82f6;
   color: #ffffff;
   transform: translateY(-2px);
-  box-shadow: 0 6px 26px rgba(217, 119, 66, 0.4);
+  box-shadow: 0 6px 26px rgba(59, 130, 246, 0.4);
 }
 
 .btn-primary-track {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  background: linear-gradient(135deg, var(--orange-500), #c26230);
+  background: linear-gradient(135deg, var(--orange-500), #2563eb);
   color: white;
   padding: 0.9rem 1.8rem;
   border-radius: 10px;
   font-weight: 700;
   font-size: 0.95rem;
   text-decoration: none;
-  box-shadow: 0 4px 20px rgba(217, 119, 66, 0.35);
+  box-shadow: 0 4px 20px rgba(59, 130, 246, 0.35);
   transition: all 0.2s;
 }
 
 .btn-primary-track:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 26px rgba(217, 119, 66, 0.5);
+  box-shadow: 0 6px 26px rgba(59, 130, 246, 0.5);
 }
 
 .btn-outline-orders {

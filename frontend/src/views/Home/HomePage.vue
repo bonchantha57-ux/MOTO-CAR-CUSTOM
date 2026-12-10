@@ -59,7 +59,7 @@ const selectedYear = ref('')
 const makes = ref(['Honda', 'Ducati', 'Yamaha', 'Kawasaki', 'BMW Motorrad', 'Ford Performance', 'Porsche', 'Toyota GR'])
 
 const categoryMetaMap: Record<string, { icon: any, accent: string }> = {
-  'exhaust-systems': { icon: Flame, accent: '#d97742' },
+  'exhaust-systems': { icon: Flame, accent: '#3b82f6' },
   'performance-brakes': { icon: Disc, accent: '#d46a6a' },
   'suspension-coilovers': { icon: SlidersHorizontal, accent: '#d49d3b' },
   'forged-wheels': { icon: CircleDot, accent: '#8b6fc7' },
@@ -609,8 +609,8 @@ const applyFitmentSearch = () => {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: rgba(217, 119, 66, 0.14);
-  border: 1px solid rgba(217, 119, 66, 0.34);
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(59, 130, 246, 0.34);
   color: var(--orange-400);
   font-size: 0.78rem;
   font-weight: 800;
@@ -618,7 +618,7 @@ const applyFitmentSearch = () => {
   padding: 0.35rem 0.9rem;
   border-radius: 9999px;
   margin-bottom: 1.5rem;
-  box-shadow: 0 4px 14px rgba(217, 119, 66, 0.12);
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.12);
 }
 
 .badge-icon-wrap {
@@ -638,7 +638,7 @@ const applyFitmentSearch = () => {
 
 .neon-orange {
   color: var(--orange-400);
-  text-shadow: 0 2px 14px rgba(217, 119, 66, 0.25);
+  text-shadow: 0 2px 14px rgba(59, 130, 246, 0.25);
 }
 
 .neon-cyan {
@@ -722,7 +722,7 @@ const applyFitmentSearch = () => {
 .type-pill-switch button.active {
   background: var(--orange-500);
   color: white;
-  box-shadow: 0 2px 10px rgba(217, 119, 66, 0.4);
+  box-shadow: 0 2px 10px rgba(59, 130, 246, 0.4);
 }
 
 .fitment-grid-inputs {
@@ -772,7 +772,7 @@ const applyFitmentSearch = () => {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  box-shadow: 0 4px 12px rgba(217, 119, 66, 0.22);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.22);
   transition: all 0.2s;
 }
 
@@ -943,7 +943,7 @@ const applyFitmentSearch = () => {
 
 .card-badge.badge-viral,
 .card-badge.badge-viral- {
-  background: linear-gradient(135deg, #ef4444 0%, #d97742 100%);
+  background: linear-gradient(135deg, #ef4444 0%, #3b82f6 100%);
   box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
 }
 
@@ -1165,12 +1165,12 @@ const applyFitmentSearch = () => {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  box-shadow: 0 4px 12px rgba(217, 119, 66, 0.3);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
   transition: all 0.2s;
 }
 
 .btn-add-cart:hover {
-  background: #b35526;
+  background: #1d4ed8;
 }
 
 .wholesale-indicator-pill {
@@ -1259,7 +1259,7 @@ const applyFitmentSearch = () => {
   gap: 0.4rem;
   font-size: 0.72rem;
   font-weight: 700;
-  color: #e59567;
+  color: #60a5fa;
   margin-bottom: 0.35rem;
 }
 
@@ -1382,12 +1382,12 @@ const applyFitmentSearch = () => {
   border-radius: 9px;
   font-size: 0.95rem;
   font-weight: 800;
-  box-shadow: 0 6px 20px rgba(217, 119, 66, 0.4);
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
   transition: all 0.2s;
 }
 
 .btn-b2b-primary:hover {
-  background: #b35526;
+  background: #1d4ed8;
   transform: translateY(-2px);
 }
 
@@ -1486,10 +1486,10 @@ const applyFitmentSearch = () => {
 }
 
 :global(body.theme-light) .type-pill-switch button.active {
-  background: #c26230 !important;
+  background: #2563eb !important;
   color: #ffffff !important;
   font-weight: 700 !important;
-  box-shadow: 0 4px 12px rgba(194, 98, 48, 0.3) !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3) !important;
 }
 
 :global(body.theme-light) .fitment-grid-inputs label {
@@ -1558,7 +1558,7 @@ const applyFitmentSearch = () => {
 }
 
 :global(body.theme-light) .product-name-link:hover {
-  color: #d97742 !important;
+  color: #3b82f6 !important;
 }
 
 :global(body.theme-light) .vehicle-compatibility {

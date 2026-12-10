@@ -197,7 +197,7 @@ const handleLogin = async () => {
 .auth-tag {
   display: inline-block;
   background: rgba(255, 85, 0, 0.15);
-  color: #e59567;
+  color: #60a5fa;
   border: 1px solid rgba(255, 85, 0, 0.35);
   padding: 0.18rem 0.6rem;
   border-radius: 9999px;
@@ -244,7 +244,7 @@ const handleLogin = async () => {
 .btn-demo-fill {
   background: rgba(255, 85, 0, 0.15);
   border: 1px solid rgba(255, 85, 0, 0.3);
-  color: #e59567;
+  color: #60a5fa;
   padding: 0.4rem 0.75rem;
   border-radius: 6px;
   font-size: 0.75rem;

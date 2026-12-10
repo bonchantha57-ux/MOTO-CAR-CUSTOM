@@ -75,7 +75,7 @@ import { ArrowLeft, ShieldCheck, Zap } from 'lucide-vue-next'
 .auth-overlay {
   position: absolute;
   top: 0; left: 0; right: 0; bottom: 0;
-  background: radial-gradient(circle at 50% 20%, rgba(217, 119, 66, 0.08) 0%, rgba(5, 7, 11, 0.95) 80%);
+  background: radial-gradient(circle at 50% 20%, rgba(59, 130, 246, 0.08) 0%, rgba(5, 7, 11, 0.95) 80%);
 }
 
 .auth-top-header {
@@ -104,8 +104,8 @@ import { ArrowLeft, ShieldCheck, Zap } from 'lucide-vue-next'
 }
 
 .back-link:hover {
-  background: rgba(217, 119, 66, 0.12);
-  border-color: rgba(217, 119, 66, 0.4);
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.4);
   color: var(--orange-500);
 }
 
@@ -119,13 +119,13 @@ import { ArrowLeft, ShieldCheck, Zap } from 'lucide-vue-next'
 .logo-mark {
   width: 34px;
   height: 34px;
-  background: linear-gradient(135deg, var(--orange-500) 0%, #c26230 100%);
+  background: linear-gradient(135deg, var(--orange-500) 0%, #2563eb 100%);
   border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
-  box-shadow: 0 4px 12px rgba(217, 119, 66, 0.4);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
 }
 
 .logo-text {

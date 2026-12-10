@@ -5,10 +5,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'
 import { useWishlistStore } from '@/stores/wishlist'
 import { useLanguageStore } from '@/stores/language'
-import { useThemeStore } from '@/stores/theme'
 import {
-  Sun,
-  Moon,
   Flame,
   Building2,
   User as UserIcon,
@@ -52,7 +49,6 @@ const authStore = useAuthStore()
 const cartStore = useCartStore()
 const wishlistStore = useWishlistStore()
 const langStore = useLanguageStore()
-const themeStore = useThemeStore()
 
 onMounted(() => {
   wishlistStore.fetchWishlist()
@@ -117,21 +113,6 @@ const handleSearch = () => {
       <div class="container top-bar-content">
         <div class="announcement-right">
           <!-- Segmented Theme Mode Switcher (Light Mode / Dark Mode) -->
-          <div 
-            class="theme-segmented-switch" 
-            @click="themeStore.toggleTheme"
-            :title="themeStore.isDark ? langStore.t.switchToLight : langStore.t.switchToDark"
-          >
-            <div class="theme-seg-option" :class="{ active: !themeStore.isDark }">
-              <Sun :size="12" class="sun-icon" />
-              <span>{{ langStore.t.themeLight }}</span>
-            </div>
-            <div class="theme-seg-option" :class="{ active: themeStore.isDark }">
-              <Moon :size="12" class="moon-icon" />
-              <span>{{ langStore.t.themeDark }}</span>
-            </div>
-          </div>
-
           <!-- B2C / B2B Mode Switcher -->
           <div 
             class="b2b-toggle-container"
@@ -468,11 +449,7 @@ const handleSearch = () => {
           </div>
 
           <!-- Theme Mode Switcher in Drawer -->
-          <div class="drawer-theme-toggle" @click="themeStore.toggleTheme">
-            <Sun v-if="themeStore.isDark" :size="16" class="text-amber" />
-            <Moon v-else :size="16" class="text-blue" />
-            <span>{{ themeStore.isDark ? langStore.t.switchToLight : langStore.t.switchToDark }}</span>
-          </div>
+
 
           <!-- Mobile Search Input -->
           <div class="drawer-search">
@@ -731,7 +708,7 @@ const handleSearch = () => {
 }
 
 .theme-segmented-switch:hover {
-  border-color: rgba(217, 119, 66, 0.4);
+  border-color: rgba(59, 130, 246, 0.4);
 }
 
 .theme-seg-option {
@@ -775,7 +752,7 @@ body.theme-light .theme-seg-option.active {
 }
 
 body.theme-light .theme-seg-option.active .sun-icon {
-  color: #d97742;
+  color: #3b82f6;
 }
 
 .text-amber {
@@ -830,7 +807,7 @@ body.theme-light .drawer-theme-toggle {
 
 .b2b-toggle-container:hover {
   background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(217, 119, 66, 0.4);
+  border-color: rgba(59, 130, 246, 0.4);
 }
 
 .b2b-toggle-container.mode-b2b {
@@ -840,7 +817,7 @@ body.theme-light .drawer-theme-toggle {
 }
 
 .mode-icon-wrapper {
-  color: #e59567;
+  color: #60a5fa;
   display: flex;
 }
 
@@ -886,8 +863,8 @@ body.theme-light .drawer-theme-toggle {
 
 .lang-pill-btn:hover {
   border-color: var(--orange-500);
-  background: rgba(217, 119, 66, 0.12);
-  color: #e59567;
+  background: rgba(59, 130, 246, 0.12);
+  color: #60a5fa;
 }
 
 .lang-flag {
@@ -908,7 +885,7 @@ body.theme-light .drawer-theme-toggle {
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 10px;
   padding: 0.35rem;
-  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.8), 0 0 15px rgba(217, 119, 66, 0.2);
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.8), 0 0 15px rgba(59, 130, 246, 0.2);
   z-index: 100;
 }
 
@@ -925,13 +902,13 @@ body.theme-light .drawer-theme-toggle {
 }
 
 .lang-item:hover {
-  background: rgba(217, 119, 66, 0.18);
+  background: rgba(59, 130, 246, 0.18);
   color: #ffffff;
 }
 
 .lang-item.active {
-  background: rgba(217, 119, 66, 0.28);
-  color: #e59567;
+  background: rgba(59, 130, 246, 0.28);
+  color: #60a5fa;
   font-weight: 700;
 }
 
@@ -975,9 +952,9 @@ body.theme-light .drawer-theme-toggle {
 }
 
 .auth-pill {
-  background: rgba(217, 119, 66, 0.12);
-  border: 1px solid rgba(217, 119, 66, 0.35);
-  color: #e59567;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  color: #60a5fa;
   padding: 0.25rem 0.65rem;
   border-radius: 6px;
   font-weight: 700;
@@ -1010,15 +987,15 @@ body.theme-light .drawer-theme-toggle {
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  background: rgba(217, 119, 66, 0.15);
-  border: 1px solid rgba(217, 119, 66, 0.4);
+  background: rgba(59, 130, 246, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.4);
   padding: 0.2rem 0.6rem;
   border-radius: 9999px;
   transition: all 0.2s;
 }
 
 .user-pill-btn:hover {
-  background: rgba(217, 119, 66, 0.25);
+  background: rgba(59, 130, 246, 0.25);
 }
 
 .user-avatar {
@@ -1065,8 +1042,8 @@ body.theme-light .mode-pill-action {
 }
 
 .b2c-badge {
-  background: rgba(217, 119, 66, 0.3);
-  color: #e59567;
+  background: rgba(59, 130, 246, 0.3);
+  color: #60a5fa;
 }
 
 .b2b-badge {
@@ -1094,7 +1071,7 @@ body.theme-light .mode-pill-action {
   border-radius: 12px;
   padding: 0.75rem;
   z-index: 100;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8), 0 0 20px rgba(217, 119, 66, 0.15);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8), 0 0 20px rgba(59, 130, 246, 0.15);
 }
 
 .dropdown-user-top {
@@ -1164,7 +1141,7 @@ body.theme-light .mode-pill-action {
 }
 
 .highlight-admin {
-  color: #e59567;
+  color: #60a5fa;
 }
 
 .dropdown-divider {
@@ -1217,8 +1194,8 @@ body.theme-light .mode-pill-action {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  box-shadow: 0 4px 18px rgba(217, 119, 66, 0.45);
-  border: 1px solid rgba(217, 119, 66, 0.5);
+  box-shadow: 0 4px 18px rgba(59, 130, 246, 0.45);
+  border: 1px solid rgba(59, 130, 246, 0.5);
   flex-shrink: 0;
 }
 
@@ -1269,7 +1246,7 @@ body.theme-light .mode-pill-action {
   align-items: center;
   gap: 0.75rem;
   background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(217, 119, 66, 0.35);
+  border: 1px solid rgba(59, 130, 246, 0.35);
   border-radius: 10px;
   padding: 0.45rem 0.85rem;
   cursor: pointer;
@@ -1280,13 +1257,13 @@ body.theme-light .mode-pill-action {
 
 .vehicle-fitment-bar:hover {
   border-color: var(--orange-500);
-  box-shadow: 0 4px 20px rgba(217, 119, 66, 0.2);
+  box-shadow: 0 4px 20px rgba(59, 130, 246, 0.2);
 }
 
 .fitment-icon-box {
   width: 32px;
   height: 32px;
-  background: rgba(217, 119, 66, 0.12);
+  background: rgba(59, 130, 246, 0.12);
   border-radius: 7px;
   display: flex;
   align-items: center;
@@ -1306,7 +1283,7 @@ body.theme-light .mode-pill-action {
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #e59567;
+  color: #60a5fa;
   display: flex;
   align-items: center;
   gap: 0.35rem;
@@ -1341,7 +1318,7 @@ body.theme-light .mode-pill-action {
 }
 
 .fitment-add-btn:hover {
-  background: #b35526;
+  background: #1d4ed8;
 }
 
 .dropdown-arrow {
@@ -1399,7 +1376,7 @@ body.theme-light .mode-pill-action {
 .item-icon {
   width: 30px;
   height: 30px;
-  background: rgba(217, 119, 66, 0.15);
+  background: rgba(59, 130, 246, 0.15);
   border-radius: 6px;
   color: var(--orange-500);
   display: flex;
@@ -1441,7 +1418,7 @@ body.theme-light .mode-pill-action {
 
 .search-input-box:focus-within {
   border-color: var(--orange-500);
-  box-shadow: 0 0 15px rgba(217, 119, 66, 0.25);
+  box-shadow: 0 0 15px rgba(59, 130, 246, 0.25);
 }
 
 .search-icon {
@@ -1485,7 +1462,7 @@ body.theme-light .mode-pill-action {
 }
 
 .search-action-btn:hover {
-  background: #b35526;
+  background: #1d4ed8;
 }
 
 /* HEADER ACTION ICONS */
@@ -1511,8 +1488,8 @@ body.theme-light .mode-pill-action {
 
 .action-btn:hover {
   color: var(--orange-500);
-  background: rgba(217, 119, 66, 0.1);
-  border-color: rgba(217, 119, 66, 0.4);
+  background: rgba(59, 130, 246, 0.1);
+  border-color: rgba(59, 130, 246, 0.4);
 }
 
 .badge-dot {
@@ -1648,8 +1625,8 @@ body.theme-light .mode-pill-action {
 }
 
 .tab-badge.moto {
-  background: rgba(217, 119, 66, 0.2);
-  color: #e59567;
+  background: rgba(59, 130, 246, 0.2);
+  color: #60a5fa;
 }
 
 .tab-badge.car {
@@ -1691,7 +1668,7 @@ body.theme-light .mode-pill-action {
   transform: translateX(-50%);
   width: 80%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(217, 119, 66, 0.6), rgba(110, 168, 216, 0.6), transparent);
+  background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.6), rgba(110, 168, 216, 0.6), transparent);
 }
 
 .footer-grid {
@@ -1866,9 +1843,9 @@ body.theme-light .mode-pill-action {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background: rgba(217, 119, 66, 0.12);
-  border: 1px solid rgba(217, 119, 66, 0.35);
-  color: #e59567;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  color: #60a5fa;
   padding: 0.65rem;
   border-radius: 8px;
   font-size: 0.85rem;
@@ -2016,8 +1993,8 @@ body.theme-light .drawer-lang-btn {
 
 body.theme-light .drawer-lang-btn.active {
   background: #fff7ed !important;
-  border-color: #d97742 !important;
-  color: #d97742 !important;
+  border-color: #3b82f6 !important;
+  color: #3b82f6 !important;
 }
 
 body.theme-light .drawer-search {
@@ -2035,7 +2012,7 @@ body.theme-light .drawer-nav-item {
 
 body.theme-light .drawer-nav-item:hover {
   background: #f1f5f9 !important;
-  color: #d97742 !important;
+  color: #3b82f6 !important;
 }
 
 body.theme-light .drawer-divider {
@@ -2149,7 +2126,7 @@ body.theme-light .drawer-divider {
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 8px rgba(217, 119, 66, 0.5);
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.5);
   }
 }
 </style>

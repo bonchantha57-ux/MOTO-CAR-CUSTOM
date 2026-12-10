@@ -217,7 +217,7 @@ const handleLogout = async () => {
 
 .profile-hero-card {
   background: rgba(13, 18, 29, 0.9);
-  border: 1px solid rgba(217, 119, 66, 0.35);
+  border: 1px solid rgba(59, 130, 246, 0.35);
   border-radius: 16px;
   padding: 2rem 2.5rem;
   display: flex;
@@ -226,7 +226,7 @@ const handleLogout = async () => {
   flex-wrap: wrap;
   gap: 1.5rem;
   margin-bottom: 2.5rem;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6), 0 0 25px rgba(217, 119, 66, 0.12);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6), 0 0 25px rgba(59, 130, 246, 0.12);
 }
 
 .profile-left {
@@ -241,7 +241,7 @@ const handleLogout = async () => {
   border-radius: 50%;
   object-fit: cover;
   border: 2.5px solid var(--orange-500);
-  box-shadow: 0 0 20px rgba(217, 119, 66, 0.35);
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.35);
 }
 
 .name-badge-row {
@@ -266,9 +266,9 @@ const handleLogout = async () => {
 }
 
 .chip-b2c {
-  background: rgba(217, 119, 66, 0.2);
-  border: 1px solid rgba(217, 119, 66, 0.5);
-  color: #e59567;
+  background: rgba(59, 130, 246, 0.2);
+  border: 1px solid rgba(59, 130, 246, 0.5);
+  color: #60a5fa;
 }
 
 .chip-b2b {
@@ -363,7 +363,7 @@ const handleLogout = async () => {
   flex-shrink: 0;
 }
 
-.bg-orange { background: rgba(217, 119, 66, 0.15); color: var(--orange-500); }
+.bg-orange { background: rgba(59, 130, 246, 0.15); color: var(--orange-500); }
 .bg-blue { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
 .bg-cyan { background: rgba(110, 168, 216, 0.15); color: #6ea8d8; }
 .bg-red { background: rgba(239, 68, 68, 0.15); color: #f87171; }
@@ -422,8 +422,8 @@ const handleLogout = async () => {
   letter-spacing: 0.08em;
   padding: 0.15rem 0.5rem;
   border-radius: 4px;
-  background: rgba(217, 119, 66, 0.15);
-  color: #e59567;
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
 }
 
 .tag.cyan {

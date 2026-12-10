@@ -358,7 +358,7 @@ const confirmPayment = async () => {
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
-  color: #e59567;
+  color: #60a5fa;
   display: block;
   margin-bottom: 0.35rem;
 }
@@ -393,7 +393,7 @@ const confirmPayment = async () => {
   width: 90px;
   height: 90px;
   border-radius: 50%;
-  background: rgba(217, 119, 66, 0.12);
+  background: rgba(59, 130, 246, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -499,7 +499,7 @@ const confirmPayment = async () => {
 .item-brand {
   font-size: 0.7rem;
   font-weight: 700;
-  color: #e59567;
+  color: #60a5fa;
   text-transform: uppercase;
 }
 
@@ -733,7 +733,7 @@ const confirmPayment = async () => {
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  background: linear-gradient(135deg, var(--orange-500) 0%, #c26230 100%);
+  background: linear-gradient(135deg, var(--orange-500) 0%, #2563eb 100%);
   color: white;
   border: none;
   padding: 1rem;
@@ -741,14 +741,14 @@ const confirmPayment = async () => {
   font-weight: 700;
   font-size: 0.95rem;
   cursor: pointer;
-  box-shadow: 0 4px 18px rgba(217, 119, 66, 0.35);
+  box-shadow: 0 4px 18px rgba(59, 130, 246, 0.35);
   margin-bottom: 1.25rem;
   transition: all 0.25s;
 }
 
 .btn-checkout:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 24px rgba(217, 119, 66, 0.5);
+  box-shadow: 0 6px 24px rgba(59, 130, 246, 0.5);
 }
 
 .b2b-notice {

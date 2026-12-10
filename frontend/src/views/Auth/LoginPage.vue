@@ -200,8 +200,8 @@ const handleLogin = async () => {
 <style scoped>
 .login-card {
   background: rgba(13, 18, 29, 0.92);
-  border: 1px solid rgba(217, 119, 66, 0.3);
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(217, 119, 66, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(59, 130, 246, 0.15);
   border-radius: 16px;
   padding: 2.25rem 2rem;
   backdrop-filter: blur(20px);
@@ -218,9 +218,9 @@ const handleLogin = async () => {
 
 .auth-tag {
   display: inline-block;
-  background: rgba(217, 119, 66, 0.15);
-  border: 1px solid rgba(217, 119, 66, 0.4);
-  color: #e59567;
+  background: rgba(59, 130, 246, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  color: #60a5fa;
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -271,7 +271,7 @@ const handleLogin = async () => {
 .tab-btn.active {
   background: var(--orange-500);
   color: white;
-  box-shadow: 0 4px 15px rgba(217, 119, 66, 0.35);
+  box-shadow: 0 4px 15px rgba(59, 130, 246, 0.35);
 }
 
 .tab-btn.b2b-tab.active {
@@ -392,7 +392,7 @@ label {
 
 .forgot-link {
   font-size: 0.76rem;
-  color: #e59567;
+  color: #60a5fa;
   font-weight: 600;
   transition: color 0.2s;
 }
@@ -430,7 +430,7 @@ label {
 
 .input-wrapper input:focus {
   border-color: var(--orange-500);
-  box-shadow: 0 0 15px rgba(217, 119, 66, 0.25);
+  box-shadow: 0 0 15px rgba(59, 130, 246, 0.25);
   background: #161c28;
 }
 
@@ -476,14 +476,14 @@ label {
 .btn-submit-auth {
   margin-top: 0.5rem;
   width: 100%;
-  background: linear-gradient(135deg, var(--orange-500) 0%, #c26230 100%);
+  background: linear-gradient(135deg, var(--orange-500) 0%, #2563eb 100%);
   color: white;
   border: none;
   border-radius: 10px;
   padding: 0.85rem 1.5rem;
   font-weight: 800;
   font-size: 0.95rem;
-  box-shadow: 0 4px 18px rgba(217, 119, 66, 0.4);
+  box-shadow: 0 4px 18px rgba(59, 130, 246, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -491,9 +491,9 @@ label {
 }
 
 .btn-submit-auth:hover:not(:disabled) {
-  background: #b35526;
+  background: #1d4ed8;
   transform: translateY(-2px);
-  box-shadow: 0 6px 25px rgba(217, 119, 66, 0.5);
+  box-shadow: 0 6px 25px rgba(59, 130, 246, 0.5);
 }
 
 .btn-submit-auth:disabled {
