@@ -353,6 +353,87 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 itemBuilder: (_, idx) => ProductCard(product: shop.products[idx]),
               ),
+
+            const SizedBox(height: 28),
+
+            // Luxury App Footer
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF172033), Color(0xFF111827)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.asset(
+                          'assets/images/logo.png',
+                          width: 40,
+                          height: 40,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'MOTOCAR CUSTOM CAMBODIA',
+                              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, letterSpacing: 0.4),
+                            ),
+                            Text(
+                              'Genuine Performance Parts & Garages',
+                              style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  const Row(
+                    children: [
+                      Icon(Icons.location_on_outlined, size: 15, color: AppColors.primaryLight),
+                      SizedBox(width: 6),
+                      Text('Phnom Penh, Cambodia',
+                          style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5)),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  const Row(
+                    children: [
+                      Icon(Icons.phone_outlined, size: 15, color: AppColors.primaryLight),
+                      SizedBox(width: 6),
+                      Text('+855 23 888 999',
+                          style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5)),
+                      Spacer(),
+                      Icon(Icons.verified_rounded, size: 15, color: AppColors.success),
+                      SizedBox(width: 4),
+                      Text('ABA KHQR Verified',
+                          style: TextStyle(color: AppColors.success, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                    ],
+                  ),
+                  const Divider(height: 22, color: AppColors.border),
+                  const Center(
+                    child: Text(
+                      '© 2026 MotoCar Custom • All Rights Reserved',
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
           ],
         ),
       ),
