@@ -4,9 +4,12 @@ import '../models/order.dart';
 import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
+import 'checkout_screen.dart';
 
 class AccountScreen extends StatefulWidget {
-  const AccountScreen({super.key});
+  final bool redirectToCheckout;
+
+  const AccountScreen({super.key, this.redirectToCheckout = false});
 
   @override
   State<AccountScreen> createState() => _AccountScreenState();
@@ -106,6 +109,13 @@ class _AccountScreenState extends State<AccountScreen> {
           backgroundColor: AppColors.success,
         ),
       );
+      if (widget.redirectToCheckout) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const CheckoutScreen()),
+        );
+        return;
+      }
       _loadOrders();
     } else if (auth.error != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -188,11 +198,17 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                _isRegisterMode
-                    ? 'បង្កើតគណនីថ្មីដើម្បីទិញទំនិញ និងតាមដានការបញ្ជាទិញ'
-                    : 'ស្វាគមន៍ការត្រឡប់មកវិញ! សូមចូលគណនីរបស់អ្នក',
+                widget.redirectToCheckout
+                    ? 'សូមចូលគណនី ឬបង្កើតគណនីជាមុនសិន ដើម្បីបន្តការទូទាត់!'
+                    : (_isRegisterMode
+                        ? 'បង្កើតគណនីថ្មីដើម្បីទិញទំនិញ និងតាមដានការបញ្ជាទិញ'
+                        : 'ស្វាគមន៍ការត្រឡប់មកវិញ! សូមចូលគណនីរបស់អ្នក'),
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                style: TextStyle(
+                  fontSize: 12.5,
+                  color: widget.redirectToCheckout ? AppColors.primaryLight : AppColors.textSecondary,
+                  fontWeight: widget.redirectToCheckout ? FontWeight.w700 : FontWeight.w400,
+                ),
               ),
             ],
           ),
