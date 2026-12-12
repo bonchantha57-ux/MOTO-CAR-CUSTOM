@@ -29,22 +29,24 @@ class ProductController extends Controller
             ->whereNull('products.deleted_at')
             ->where('products.status', 'active');
 
-        // Search by keyword
+        // Search by keyword (case-insensitive across PostgreSQL, MySQL, and SQLite)
         if ($request->filled('q')) {
-            $q = $request->input('q');
-            $query->where(function ($w) use ($q) {
-                $w->where('products.name', 'like', "%{$q}%")
-                  ->orWhere('products.sku', 'like', "%{$q}%")
-                  ->orWhere('products.description', 'like', "%{$q}%");
+            $qLower = '%' . strtolower(trim((string) $request->input('q'))) . '%';
+            $query->where(function ($w) use ($qLower) {
+                $w->whereRaw('LOWER(products.name) LIKE ?', [$qLower])
+                  ->orWhereRaw('LOWER(products.sku) LIKE ?', [$qLower])
+                  ->orWhereRaw('LOWER(COALESCE(products.description, \'\')) LIKE ?', [$qLower])
+                  ->orWhereRaw('LOWER(COALESCE(brands.name, \'\')) LIKE ?', [$qLower])
+                  ->orWhereRaw('LOWER(COALESCE(categories.name, \'\')) LIKE ?', [$qLower]);
             });
         }
 
-        // Category filter
+        // Category filter (case-insensitive)
         if ($request->filled('category')) {
-            $cat = $request->input('category');
-            $query->where(function ($w) use ($cat) {
-                $w->where('categories.slug', $cat)
-                  ->orWhere('categories.slug', 'like', "%{$cat}%");
+            $catLower = strtolower(trim((string) $request->input('category')));
+            $query->where(function ($w) use ($catLower) {
+                $w->whereRaw('LOWER(categories.slug) = ?', [$catLower])
+                  ->orWhereRaw('LOWER(categories.slug) LIKE ?', ["%{$catLower}%"]);
             });
         }
 

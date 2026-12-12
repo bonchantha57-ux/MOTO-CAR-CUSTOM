@@ -180,11 +180,18 @@ class OrderController extends Controller
      */
     public function track($orderNumber)
     {
+        $clean = trim((string) $orderNumber);
+        $cleanLower = strtolower($clean);
+
         $order = DB::table('orders')
             ->leftJoin('users', 'orders.user_id', '=', 'users.id')
-            ->where('orders.order_number', $orderNumber)
-            ->orWhere('orders.tracking_number', $orderNumber)
-            ->orWhere('orders.id', $orderNumber)
+            ->where(function ($q) use ($clean, $cleanLower) {
+                $q->whereRaw('LOWER(orders.order_number) = ?', [$cleanLower])
+                  ->orWhereRaw('LOWER(orders.tracking_number) = ?', [$cleanLower]);
+                if (ctype_digit($clean)) {
+                    $q->orWhere('orders.id', intval($clean));
+                }
+            })
             ->select(
                 'orders.*',
                 'users.name as customer_name',
@@ -277,11 +284,18 @@ class OrderController extends Controller
      */
     public function invoice($orderNumber)
     {
+        $clean = trim((string) $orderNumber);
+        $cleanLower = strtolower($clean);
+
         $order = DB::table('orders')
             ->leftJoin('users', 'orders.user_id', '=', 'users.id')
-            ->where('orders.order_number', $orderNumber)
-            ->orWhere('orders.id', $orderNumber)
-            ->orWhere('orders.tracking_number', $orderNumber)
+            ->where(function ($q) use ($clean, $cleanLower) {
+                $q->whereRaw('LOWER(orders.order_number) = ?', [$cleanLower])
+                  ->orWhereRaw('LOWER(orders.tracking_number) = ?', [$cleanLower]);
+                if (ctype_digit($clean)) {
+                    $q->orWhere('orders.id', intval($clean));
+                }
+            })
             ->select(
                 'orders.*',
                 'users.name as customer_name',
