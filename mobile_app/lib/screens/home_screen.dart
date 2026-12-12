@@ -217,22 +217,41 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 16),
                   Row(
                     children: [
-                      ElevatedButton.icon(
-                        onPressed: widget.onExploreShop,
-                        icon: const Icon(Icons.storefront_rounded, size: 18),
-                        label: Text(_selectedLang == 'EN' ? 'Explore Shop' : 'មើលផលិតផលទាំងអស់'),
+                      Expanded(
+                        flex: 3,
+                        child: ElevatedButton.icon(
+                          onPressed: widget.onExploreShop,
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                          ),
+                          icon: const Icon(Icons.storefront_rounded, size: 17),
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              _selectedLang == 'EN' ? 'Explore Shop' : 'មើលផលិតផលទាំងអស់',
+                              maxLines: 1,
+                            ),
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 10),
-                      OutlinedButton.icon(
-                        onPressed: _openOptionsSheet,
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.textPrimary,
-                          side: const BorderSide(color: AppColors.border),
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      Expanded(
+                        flex: 2,
+                        child: OutlinedButton.icon(
+                          onPressed: _openOptionsSheet,
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.textPrimary,
+                            backgroundColor: AppColors.bgDarkest.withValues(alpha: 0.35),
+                            side: BorderSide(color: AppColors.primaryLight.withValues(alpha: 0.35)),
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                          icon: const Icon(Icons.tune_rounded, size: 16, color: AppColors.primaryLight),
+                          label: const FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text('Options', maxLines: 1),
+                          ),
                         ),
-                        icon: const Icon(Icons.tune_rounded, size: 17),
-                        label: const Text('Options'),
                       ),
                     ],
                   ),

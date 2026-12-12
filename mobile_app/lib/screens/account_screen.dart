@@ -76,6 +76,15 @@ class _AccountScreenState extends State<AccountScreen> {
         );
         return;
       }
+      if (_passCtrl.text.length < 6) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៦ តួអក្សរ'),
+            backgroundColor: AppColors.danger,
+          ),
+        );
+        return;
+      }
       ok = await auth.register(
         name: _nameCtrl.text,
         email: _emailCtrl.text,
@@ -87,6 +96,16 @@ class _AccountScreenState extends State<AccountScreen> {
     }
 
     if (ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _isRegisterMode
+                ? 'ចុះឈ្មោះជោគជ័យ! គណនីត្រូវបានរក្សាទុកក្នុង MotoCar Database រួចរាល់'
+                : 'ចូលគណនីជោគជ័យ! ស្វាគមន៍មកកាន់ MotoCar Custom',
+          ),
+          backgroundColor: AppColors.success,
+        ),
+      );
       _loadOrders();
     } else if (auth.error != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
