@@ -171,7 +171,20 @@ const stopKhqrListeners = () => {
   }
 }
 
+// Shipping info validation before allowing payment QR
+const isShippingValid = computed(() => {
+  const nameOk = form.value.fullName.trim().length >= 2
+  const phoneOk = form.value.phone.replace(/\D/g, '').length >= 8
+  const addrOk = form.value.address.trim().length >= 5
+  return nameOk && phoneOk && addrOk
+})
+
 const generateLiveKhqr = async () => {
+  validationError.value = ''
+  if (!isShippingValid.value) {
+    validationError.value = 'សូមបំពេញឈ្មោះពេញ លេខទូរស័ព្ទ (យ៉ាងតិច ៨ ខ្ទង់) និងអាសយដ្ឋានដឹកជញ្ជូនជាមុនសិន មុននឹងបង្កើត KHQR បង់ប្រាក់'
+    return
+  }
   stopKhqrListeners()
   khqrStatus.value = 'loading'
   khqrError.value = ''
@@ -401,8 +414,10 @@ const handleCompleteOrder = async () => {
 }
 
 onMounted(() => {
-  // Generate real ABA KHQR payment session immediately
-  generateLiveKhqr()
+  // Only auto-generate KHQR if shipping info is already filled in properly
+  if (isShippingValid.value) {
+    generateLiveKhqr()
+  }
 
   // Timer countdown
   const timer = setInterval(() => {
@@ -680,7 +695,20 @@ onUnmounted(() => {
 
                     <!-- Real ABA Auto-Payment KHQR Code -->
                     <div class="qr-canvas-box">
-                      <div class="qr-code-frame">
+                      <div v-if="!khqrDataUrl && khqrStatus === 'idle'" style="padding: 20px; border-radius: 16px; background: rgba(15, 20, 30, 0.72); border: 1px dashed rgba(96, 165, 250, 0.45); text-align: center; max-width: 340px;">
+                        <Lock :size="28" style="color: #60a5fa; margin-bottom: 8px;" />
+                        <p style="font-size: 0.86rem; color: #e2e8f0; font-weight: 700; margin-bottom: 6px;">
+                          សូមបំពេញព័ត៌មានដឹកជញ្ជូនខាងលើឱ្យបានត្រឹមត្រូវជាមុនសិន
+                        </p>
+                        <p style="font-size: 0.76rem; color: #94a3b8; margin-bottom: 14px;">
+                          ឈ្មោះពេញ • លេខទូរស័ព្ទ • អាសយដ្ឋានដឹកជញ្ជូន
+                        </p>
+                        <button type="button" class="btn-qr-action" @click="generateLiveKhqr" style="width: 100%; justify-content: center; background: #2563eb; color: #ffffff; border: none; padding: 10px 14px;">
+                          <QrCode :size="15" />
+                          <span>បញ្ជាក់ព័ត៌មាន & បង្ហាញ ABA KHQR</span>
+                        </button>
+                      </div>
+                      <div v-else class="qr-code-frame">
                         <div v-if="khqrStatus === 'loading'" style="width: 220px; height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #334155;">
                           <span class="btn-spinner" style="border-color: rgba(37,99,235,0.25); border-top-color: #2563eb; width: 28px; height: 28px;"></span>
                           <span style="font-size: 0.8rem; font-weight: 700;">កំពុងបង្កើត ABA KHQR...</span>
