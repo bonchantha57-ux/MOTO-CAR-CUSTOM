@@ -4,10 +4,98 @@ import '../providers/shop_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/product_card.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   final VoidCallback onExploreShop;
 
   const HomeScreen({super.key, required this.onExploreShop});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  String _selectedLang = 'KH';
+  bool _isB2BMode = false;
+
+  void _openOptionsSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.bgDark,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.asset('assets/images/logo.png', width: 38, height: 38, fit: BoxFit.cover),
+                    ),
+                    const SizedBox(width: 12),
+                    const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('MOTOCAR CUSTOM', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                        Text('ការកំណត់ និងជម្រើស (App Options)',
+                            style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                      ],
+                    ),
+                  ],
+                ),
+                const Divider(height: 26, color: AppColors.border),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.translate_rounded, color: AppColors.primaryLight),
+                  title: const Text('ភាសា (Language)', style: TextStyle(fontWeight: FontWeight.w700)),
+                  trailing: SegmentedButton<String>(
+                    segments: const [
+                      ButtonSegment(value: 'KH', label: Text('ខ្មែរ')),
+                      ButtonSegment(value: 'EN', label: Text('EN')),
+                    ],
+                    selected: {_selectedLang},
+                    onSelectionChanged: (v) {
+                      setState(() => _selectedLang = v.first);
+                      setSheetState(() {});
+                    },
+                  ),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  secondary: const Icon(Icons.business_center_rounded, color: AppColors.primaryLight),
+                  title: const Text('ទម្រង់លក់ដុំ B2B (Wholesale)', style: TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: Text(
+                    _isB2BMode ? 'បង្ហាញតម្លៃដៃគូយានដ្ឋាន B2B' : 'បង្ហាញតម្លៃលក់រាយ B2C',
+                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                  ),
+                  value: _isB2BMode,
+                  activeThumbColor: AppColors.primaryLight,
+                  onChanged: (val) {
+                    setState(() => _isB2BMode = val);
+                    setSheetState(() {});
+                  },
+                ),
+                const Divider(height: 20, color: AppColors.border),
+                const ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.support_agent_rounded, color: AppColors.success),
+                  title: Text('ទំនាក់ទំនងហាង (Phnom Penh)', style: TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: Text('+855 23 888 999 • ABA PayWay Verified',
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -17,13 +105,14 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(7),
-              decoration: BoxDecoration(
-                color: AppColors.primaryDark,
-                borderRadius: BorderRadius.circular(10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Image.asset(
+                'assets/images/logo.png',
+                width: 36,
+                height: 36,
+                fit: BoxFit.cover,
               ),
-              child: const Icon(Icons.speed_rounded, color: Colors.white, size: 20),
             ),
             const SizedBox(width: 10),
             const Column(
@@ -41,6 +130,13 @@ class HomeScreen extends StatelessWidget {
             ),
           ],
         ),
+        actions: [
+          IconButton(
+            onPressed: _openOptionsSheet,
+            tooltip: 'ជម្រើស (Options)',
+            icon: const Icon(Icons.tune_rounded, color: AppColors.primaryLight),
+          ),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: () => shop.loadInitialData(),
@@ -63,26 +159,48 @@ class HomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text(
-                      'GENUINE PERFORMANCE PARTS',
-                      style: TextStyle(
-                        color: AppColors.primaryLight,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.8,
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          _isB2BMode ? 'B2B WHOLESALE MODE' : 'GENUINE PERFORMANCE PARTS',
+                          style: const TextStyle(
+                            color: AppColors.primaryLight,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
                       ),
-                    ),
+                      const Spacer(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: AppColors.success.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Text(
+                          'ABA KHQR',
+                          style: TextStyle(
+                            color: AppColors.success,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'បញ្ចេញថាមពលអតិបរមា & រចនាប័ទ្មពិសេស',
-                    style: TextStyle(
+                  Text(
+                    _selectedLang == 'EN'
+                        ? 'Unleash Maximum Power & Custom Style'
+                        : 'បញ្ចេញថាមពលអតិបរមា & រចនាប័ទ្មពិសេស',
+                    style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
                       color: AppColors.textPrimary,
@@ -90,15 +208,33 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'ស៊ីម៉ាំង Akrapovic, ហ្វ្រាំង Brembo, បូម Öhlins និងគ្រឿង Carbon Fiber សុទ្ធ 100%',
-                    style: TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
+                  Text(
+                    _selectedLang == 'EN'
+                        ? '100% Genuine Akrapovic, Brembo, Öhlins & Carbon Fiber Parts in Cambodia.'
+                        : 'ស៊ីម៉ាំង Akrapovic, ហ្វ្រាំង Brembo, បូម Öhlins និងគ្រឿង Carbon Fiber សុទ្ធ 100%',
+                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
                   ),
                   const SizedBox(height: 16),
-                  ElevatedButton.icon(
-                    onPressed: onExploreShop,
-                    icon: const Icon(Icons.storefront_rounded, size: 18),
-                    label: const Text('មើលផលិតផលទាំងអស់'),
+                  Row(
+                    children: [
+                      ElevatedButton.icon(
+                        onPressed: widget.onExploreShop,
+                        icon: const Icon(Icons.storefront_rounded, size: 18),
+                        label: Text(_selectedLang == 'EN' ? 'Explore Shop' : 'មើលផលិតផលទាំងអស់'),
+                      ),
+                      const SizedBox(width: 10),
+                      OutlinedButton.icon(
+                        onPressed: _openOptionsSheet,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.textPrimary,
+                          side: const BorderSide(color: AppColors.border),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                        icon: const Icon(Icons.tune_rounded, size: 17),
+                        label: const Text('Options'),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -107,9 +243,9 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 22),
 
             // Categories Section
-            const Text(
-              'ប្រភេទគ្រឿងតុបតែង',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+            Text(
+              _selectedLang == 'EN' ? 'Categories' : 'ប្រភេទគ្រឿងតុបតែង',
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 12),
             SizedBox(
@@ -122,7 +258,7 @@ class HomeScreen extends StatelessWidget {
                   if (index == 0) {
                     final active = shop.selectedCategorySlug == null;
                     return ChoiceChip(
-                      label: const Text('ទាំងអស់'),
+                      label: Text(_selectedLang == 'EN' ? 'All' : 'ទាំងអស់'),
                       selected: active,
                       selectedColor: AppColors.primaryDark,
                       backgroundColor: AppColors.bgCard,
@@ -132,7 +268,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                       onSelected: (_) {
                         shop.fetchProducts(clearCategory: true);
-                        onExploreShop();
+                        widget.onExploreShop();
                       },
                     );
                   }
@@ -149,7 +285,7 @@ class HomeScreen extends StatelessWidget {
                     ),
                     onSelected: (_) {
                       shop.fetchProducts(categorySlug: cat.slug);
-                      onExploreShop();
+                      widget.onExploreShop();
                     },
                   );
                 },
@@ -162,15 +298,15 @@ class HomeScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'ផលិតផលពេញនិយម',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                Text(
+                  _selectedLang == 'EN' ? 'Featured Parts' : 'ផលិតផលពេញនិយម',
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
                 ),
                 TextButton(
-                  onPressed: onExploreShop,
-                  child: const Text(
-                    'មើលទាំងអស់ →',
-                    style: TextStyle(color: AppColors.primaryLight, fontWeight: FontWeight.w700),
+                  onPressed: widget.onExploreShop,
+                  child: Text(
+                    _selectedLang == 'EN' ? 'View All →' : 'មើលទាំងអស់ →',
+                    style: const TextStyle(color: AppColors.primaryLight, fontWeight: FontWeight.w700),
                   ),
                 ),
               ],

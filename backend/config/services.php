@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'abapay' => [
+        'base_url' => env('ABAPAY_BASE_URL', 'https://abapay-auto-payment.onrender.com/api/v1'),
+        'api_key' => env('ABAPAY_API_KEY', 'apw_live_48bdac5addc5d543c23a45c3e3a468c79be9d649'),
+    ],
+
 ];

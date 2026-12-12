@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'
@@ -151,13 +151,112 @@ const validationError = ref('')
 
 const saveQrSuccess = ref(false)
 
+// Real ABA PayWay / Bakong KHQR Auto-Payment State
+const khqrSessionId = ref('')
+const khqrDataUrl = ref('')
+const khqrStatus = ref<'idle' | 'loading' | 'pending' | 'paid' | 'error'>('idle')
+const khqrTranId = ref('')
+const khqrError = ref('')
+let khqrSse: EventSource | null = null
+let khqrPollInterval: ReturnType<typeof setInterval> | null = null
+
+const stopKhqrListeners = () => {
+  if (khqrSse) {
+    khqrSse.close()
+    khqrSse = null
+  }
+  if (khqrPollInterval) {
+    clearInterval(khqrPollInterval)
+    khqrPollInterval = null
+  }
+}
+
+const generateLiveKhqr = async () => {
+  stopKhqrListeners()
+  khqrStatus.value = 'loading'
+  khqrError.value = ''
+  khqrTranId.value = ''
+
+  const tempOrderId = `MCC-${Date.now().toString().slice(-6)}`
+  const amountVal = String(Math.max(1, Math.round(grandTotal.value)))
+
+  try {
+    const res = await axios.post('/api/v1/payment/khqr/generate', {
+      amount: amountVal,
+      order_id: tempOrderId,
+    })
+
+    if (res.data?.qrDataUrl) {
+      khqrDataUrl.value = res.data.qrDataUrl
+      khqrSessionId.value = res.data.sessionId || ''
+      khqrStatus.value = 'pending'
+      timerSeconds.value = 895
+
+      // 1. Real-time Server-Sent Events (SSE) listener
+      if (res.data.eventsUrl && typeof EventSource !== 'undefined') {
+        try {
+          khqrSse = new EventSource(res.data.eventsUrl)
+          khqrSse.addEventListener('status', (e: MessageEvent) => {
+            try {
+              const evt = JSON.parse(e.data)
+              if (evt.status === 'paid') {
+                khqrStatus.value = 'paid'
+                khqrTranId.value = evt.tranId || ''
+                stopKhqrListeners()
+                if (form.value.fullName.trim() && form.value.phone.trim() && form.value.address.trim()) {
+                  handleCompleteOrder()
+                }
+              }
+            } catch (_) {}
+          })
+        } catch (_) {}
+      }
+
+      // 2. Fallback polling every 4 seconds via our backend status endpoint
+      if (khqrSessionId.value) {
+        khqrPollInterval = setInterval(async () => {
+          if (khqrStatus.value === 'paid') {
+            stopKhqrListeners()
+            return
+          }
+          try {
+            const st = await axios.get(`/api/v1/payment/khqr/status/${khqrSessionId.value}`)
+            if (st.data?.paid || st.data?.status === 'paid') {
+              khqrStatus.value = 'paid'
+              khqrTranId.value = st.data.tranId || ''
+              stopKhqrListeners()
+              if (form.value.fullName.trim() && form.value.phone.trim() && form.value.address.trim()) {
+                handleCompleteOrder()
+              }
+            }
+          } catch (_) {}
+        }, 4000)
+      }
+    } else {
+      khqrStatus.value = 'error'
+      khqrError.value = res.data?.message || 'មិនអាចបង្កើត ABA KHQR បានទេ'
+    }
+  } catch (err: any) {
+    khqrStatus.value = 'error'
+    khqrError.value = err?.response?.data?.message || 'កំពុងភ្ជាប់ទៅ ABA Payment Gateway មិនទាន់បាន សូមសាកល្បងម្តងទៀត'
+  }
+}
+
 const copyKhqrRef = () => {
-  navigator.clipboard.writeText('BK-KHQR-MOTOCAR-' + grandTotal.value)
+  navigator.clipboard.writeText(khqrSessionId.value || ('BK-KHQR-MOTOCAR-' + grandTotal.value))
   copySuccess.value = true
   setTimeout(() => { copySuccess.value = false }, 2500)
 }
 
 const saveKhqrImage = () => {
+  if (khqrDataUrl.value) {
+    const link = document.createElement('a')
+    link.href = khqrDataUrl.value
+    link.download = `MotoCar-ABA-KHQR-${khqrSessionId.value || 'pay'}.png`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+  }
   saveQrSuccess.value = true
   setTimeout(() => { saveQrSuccess.value = false }, 2500)
 }
@@ -302,6 +401,9 @@ const handleCompleteOrder = async () => {
 }
 
 onMounted(() => {
+  // Generate real ABA KHQR payment session immediately
+  generateLiveKhqr()
+
   // Timer countdown
   const timer = setInterval(() => {
     if (timerSeconds.value > 0) {
@@ -310,6 +412,10 @@ onMounted(() => {
       clearInterval(timer)
     }
   }, 1000)
+})
+
+onUnmounted(() => {
+  stopKhqrListeners()
 })
 </script>
 
@@ -572,32 +678,52 @@ onMounted(() => {
                       </div>
                     </div>
 
-                    <!-- Clean QR Code Visual -->
+                    <!-- Real ABA Auto-Payment KHQR Code -->
                     <div class="qr-canvas-box">
-                      <!-- Stylized High-Tech QR code visual -->
                       <div class="qr-code-frame">
+                        <div v-if="khqrStatus === 'loading'" style="width: 220px; height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #334155;">
+                          <span class="btn-spinner" style="border-color: rgba(37,99,235,0.25); border-top-color: #2563eb; width: 28px; height: 28px;"></span>
+                          <span style="font-size: 0.8rem; font-weight: 700;">កំពុងបង្កើត ABA KHQR...</span>
+                        </div>
+                        <div v-else-if="khqrStatus === 'error'" style="width: 220px; height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 12px; color: #b91c1c;">
+                          <AlertCircle :size="28" />
+                          <span style="font-size: 0.78rem; font-weight: 600;">{{ khqrError }}</span>
+                          <button type="button" class="btn-qr-action" @click="generateLiveKhqr" style="margin-top: 4px;">
+                            សាកល្បងម្តងទៀត
+                          </button>
+                        </div>
                         <img 
-                          :src="`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=KHQR_MOTOCAR_CAMBODIA_ORDER_${grandTotal}_USD`" 
-                          alt="Bakong KHQR Code"
+                          v-else-if="khqrDataUrl"
+                          :src="khqrDataUrl" 
+                          alt="ABA Bakong KHQR Code"
                           class="qr-real-image"
                         />
-                        <div class="qr-center-emblem">
-                          <ShieldCheck :size="18" style="color: #d92534;" />
-                        </div>
                       </div>
+
+                      <div v-if="khqrStatus === 'paid'" style="margin-top: 10px; padding: 8px 14px; border-radius: 10px; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.45); color: #34d399; font-weight: 700; font-size: 0.85rem;">
+                        ✅ បានទូទាត់ជោគជ័យ! {{ khqrTranId ? `(Tran ID: ${khqrTranId})` : '' }}
+                      </div>
+                      <div v-else-if="khqrStatus === 'pending'" style="margin-top: 10px; padding: 6px 12px; border-radius: 999px; background: rgba(59, 130, 246, 0.14); border: 1px solid rgba(59, 130, 246, 0.35); color: #60a5fa; font-weight: 600; font-size: 0.78rem;">
+                        ● កំពុងរង់ចាំការស្កេនទូទាត់ស្វ័យប្រវត្តិ (Real-time Auto Verify)
+                      </div>
+
                       <p class="qr-instruction">
                         បើកកម្មវិធីធនាគារណាមួយ (ABA, Acleda, Wing, Canadia...) រួចស្កេនទូទាត់
                       </p>
                     </div>
 
                     <div class="khqr-actions-row">
+                      <button type="button" class="btn-qr-action" @click="generateLiveKhqr">
+                        <QrCode :size="14" />
+                        <span>បង្កើត QR ថ្មី</span>
+                      </button>
                       <button type="button" class="btn-qr-action" @click="copyKhqrRef">
                         <Copy :size="14" />
-                        <span>{{ copySuccess ? 'បានចម្លងរួចរាល់!' : 'ចម្លងលេខកូដទូទាត់ (Copy Ref)' }}</span>
+                        <span>{{ copySuccess ? 'បានចម្លងរួចរាល់!' : 'ចម្លងលេខកូដ (Ref)' }}</span>
                       </button>
                       <button type="button" class="btn-qr-action secondary" @click="saveKhqrImage">
                         <Download :size="14" />
-                        <span>{{ saveQrSuccess ? 'បានរក្សាទុក!' : 'រក្សាទុក QR (Save QR)' }}</span>
+                        <span>{{ saveQrSuccess ? 'បានរក្សាទុក!' : 'រក្សាទុក QR' }}</span>
                       </button>
                     </div>
                   </div>

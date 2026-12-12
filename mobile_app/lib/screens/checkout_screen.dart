@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/cart_provider.dart';
@@ -16,25 +19,115 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   final TextEditingController _notesCtrl = TextEditingController();
   bool _submitting = false;
 
+  // Real ABA KHQR Gateway State
+  bool _loadingQr = false;
+  String? _qrError;
+  String? _sessionId;
+  Uint8List? _qrBytes;
+  bool _isPaid = false;
+  String? _tranId;
+  Timer? _pollTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _generateAbapayKhqr();
+    });
+  }
+
   @override
   void dispose() {
+    _pollTimer?.cancel();
     _notesCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _submitOrder() async {
+  Uint8List? _decodeDataUrl(String? dataUrl) {
+    if (dataUrl == null || dataUrl.isEmpty) return null;
+    final comma = dataUrl.indexOf(',');
+    final b64 = comma >= 0 ? dataUrl.substring(comma + 1) : dataUrl;
+    try {
+      return base64Decode(b64.trim());
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _generateAbapayKhqr() async {
     final cart = context.read<CartProvider>();
     if (cart.isEmpty) return;
 
+    _pollTimer?.cancel();
+    setState(() {
+      _loadingQr = true;
+      _qrError = null;
+      _isPaid = false;
+      _tranId = null;
+    });
+
+    final orderRef = 'MCC-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
+    final amountStr = cart.total.round().clamp(1, 999999).toString();
+
+    try {
+      final res = await ApiService.generateKhqr(
+        amount: amountStr,
+        orderId: orderRef,
+      );
+      final bytes = _decodeDataUrl(res['qrDataUrl']?.toString());
+      final sid = res['sessionId']?.toString();
+
+      if (bytes == null || sid == null || sid.isEmpty) {
+        throw Exception(res['message']?.toString() ?? 'មិនអាចបង្កើត ABA KHQR បានទេ');
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _qrBytes = bytes;
+        _sessionId = sid;
+        _loadingQr = false;
+      });
+
+      // Auto-verify payment every 4 seconds
+      _pollTimer = Timer.periodic(const Duration(seconds: 4), (_) async {
+        if (!mounted || _isPaid || _sessionId == null) return;
+        try {
+          final st = await ApiService.checkKhqrStatus(_sessionId!);
+          if (st['paid'] == true || st['status'] == 'paid') {
+            _pollTimer?.cancel();
+            if (!mounted) return;
+            setState(() {
+              _isPaid = true;
+              _tranId = st['tranId']?.toString();
+            });
+            _submitOrder();
+          }
+        } catch (_) {}
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loadingQr = false;
+        _qrError = e.toString().replaceFirst('Exception: ', '');
+      });
+    }
+  }
+
+  Future<void> _submitOrder() async {
+    final cart = context.read<CartProvider>();
+    if (cart.isEmpty || _submitting) return;
+
+    _pollTimer?.cancel();
     setState(() => _submitting = true);
     try {
+      final extraNote = _tranId != null ? ' [ABA Tran ID: $_tranId]' : '';
       final order = await ApiService.checkout(
         items: cart.items.map((e) => e.toOrderItemJson()).toList(),
         subtotal: cart.subtotal,
         shippingFee: cart.shippingFee,
         totalAmount: cart.total,
         paymentMethod: _paymentMethod,
-        notes: _notesCtrl.text.trim().isNotEmpty ? _notesCtrl.text.trim() : null,
+        notes: '${_notesCtrl.text.trim().isNotEmpty ? _notesCtrl.text.trim() : "Mobile App Order"}$extraNote',
       );
 
       cart.clear();
@@ -61,6 +154,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primaryLight)),
               const SizedBox(height: 6),
               Text('លេខតាមដាន: ${order.trackingNumber}'),
+              if (_tranId != null && _tranId!.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text('ABA Tran ID: $_tranId', style: const TextStyle(color: AppColors.success)),
+              ],
               const SizedBox(height: 6),
               Text('សរុប: \$${order.totalAmount.toStringAsFixed(2)}'),
               const SizedBox(height: 10),
@@ -107,8 +204,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           const SizedBox(height: 10),
           _paymentTile(
             value: 'khqr',
-            title: 'Bakong KHQR (ABA / ACLEDA / ធនាគារទាំងអស់)',
-            subtitle: 'ទូទាត់ភ្លាមៗ និងបញ្ជាក់ស្វ័យប្រវត្តិ',
+            title: 'ABA Pay / Bakong KHQR (Auto-Verify)',
+            subtitle: 'ស្កេន KHQR ភ្លាមៗ គ្រប់ធនាគារក្នុងកម្ពុជា',
             icon: Icons.qr_code_2_rounded,
           ),
           const SizedBox(height: 10),
@@ -118,6 +215,107 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             subtitle: 'បង់ប្រាក់ផ្ទាល់ពេលអ្នកដឹកជញ្ជូនដល់ទីតាំង',
             icon: Icons.local_shipping_rounded,
           ),
+
+          // Live ABA KHQR Card
+          if (_paymentMethod == 'khqr') ...[
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: AppColors.bgCard,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.primary.withValues(alpha: 0.35)),
+              ),
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(Icons.qr_code_scanner_rounded, color: AppColors.primaryLight, size: 20),
+                          SizedBox(width: 8),
+                          Text(
+                            'ABA KHQR PAYWAY',
+                            style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.5),
+                          ),
+                        ],
+                      ),
+                      TextButton.icon(
+                        onPressed: _loadingQr ? null : _generateAbapayKhqr,
+                        icon: const Icon(Icons.refresh_rounded, size: 16),
+                        label: const Text('QR ថ្មី'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  if (_loadingQr)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 40),
+                      child: Column(
+                        children: [
+                          CircularProgressIndicator(),
+                          SizedBox(height: 12),
+                          Text('កំពុងបង្កើត ABA KHQR...', style: TextStyle(color: AppColors.textSecondary)),
+                        ],
+                      ),
+                    )
+                  else if (_qrError != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 20),
+                      child: Column(
+                        children: [
+                          const Icon(Icons.error_outline_rounded, color: AppColors.danger, size: 36),
+                          const SizedBox(height: 8),
+                          Text(_qrError!,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                          const SizedBox(height: 10),
+                          OutlinedButton(
+                            onPressed: _generateAbapayKhqr,
+                            child: const Text('សាកល្បងម្តងទៀត'),
+                          ),
+                        ],
+                      ),
+                    )
+                  else if (_qrBytes != null) ...[
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Image.memory(
+                        _qrBytes!,
+                        width: 220,
+                        height: 220,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: (_isPaid ? AppColors.success : AppColors.primary).withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        _isPaid
+                            ? '✅ បានទូទាត់ជោគជ័យ! (${_tranId ?? "Verified"})'
+                            : '● កំពុងរង់ចាំការស្កេនទូទាត់ស្វ័យប្រវត្តិ...',
+                        style: TextStyle(
+                          color: _isPaid ? AppColors.success : AppColors.primaryLight,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+
           const SizedBox(height: 20),
           const Text('ទីតាំងដឹកជញ្ជូន / កំណត់ចំណាំ',
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
@@ -175,7 +373,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       width: 20,
                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                     )
-                  : const Text('បញ្ជាក់ការបញ្ជាទិញ'),
+                  : Text(_paymentMethod == 'khqr'
+                      ? 'បញ្ជាក់ការបញ្ជាទិញ (បានស្កេនរួច)'
+                      : 'បញ្ជាក់ការបញ្ជាទិញ (COD)'),
             ),
           ),
         ],
@@ -191,7 +391,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }) {
     final selected = _paymentMethod == value;
     return InkWell(
-      onTap: () => setState(() => _paymentMethod = value),
+      onTap: () {
+        setState(() => _paymentMethod = value);
+        if (value == 'khqr' && _qrBytes == null) {
+          _generateAbapayKhqr();
+        }
+      },
       borderRadius: BorderRadius.circular(14),
       child: Container(
         padding: const EdgeInsets.all(14),

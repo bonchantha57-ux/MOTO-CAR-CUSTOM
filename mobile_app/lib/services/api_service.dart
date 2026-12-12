@@ -181,4 +181,29 @@ class ApiService {
         .map((e) => OrderModel.fromJson(Map<String, dynamic>.from(e)))
         .toList();
   }
+
+  // -------------------- REAL ABA KHQR AUTO-PAYMENT --------------------
+
+  static Future<Map<String, dynamic>> generateKhqr({
+    required String amount,
+    required String orderId,
+  }) async {
+    final uri = Uri.parse('${ApiConfig.baseUrl}/v1/payment/khqr/generate');
+    final res = await http.post(
+      uri,
+      headers: _headers(),
+      body: jsonEncode({
+        'amount': amount,
+        'order_id': orderId,
+      }),
+    );
+    return _decodeResponse(res);
+  }
+
+  static Future<Map<String, dynamic>> checkKhqrStatus(String sessionId) async {
+    final clean = Uri.encodeComponent(sessionId);
+    final uri = Uri.parse('${ApiConfig.baseUrl}/v1/payment/khqr/status/$clean');
+    final res = await http.get(uri, headers: _headers());
+    return _decodeResponse(res);
+  }
 }

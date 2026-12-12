@@ -104,13 +104,14 @@ class _AccountScreenState extends State<AccountScreen> {
       children: [
         const SizedBox(height: 16),
         Center(
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.16),
-              shape: BoxShape.circle,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: Image.asset(
+              'assets/images/logo.png',
+              width: 76,
+              height: 76,
+              fit: BoxFit.cover,
             ),
-            child: const Icon(Icons.person_rounded, size: 44, color: AppColors.primaryLight),
           ),
         ),
         const SizedBox(height: 16),

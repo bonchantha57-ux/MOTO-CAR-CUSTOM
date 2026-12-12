@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\PaymentController;
 
 Route::prefix('v1')->group(function () {
     Route::get('/products', [ProductController::class, 'index']);
@@ -37,6 +38,10 @@ Route::prefix('v1')->group(function () {
     Route::post('/upload', [ProductController::class, 'uploadImage']);
     Route::post('/admin/products', [ProductController::class, 'store']);
     Route::get('/admin/dashboard-stats', [ProductController::class, 'dashboardStats']);
+
+    // Real ABA PayWay / Bakong KHQR Auto-Payment Gateway
+    Route::post('/payment/khqr/generate', [PaymentController::class, 'generateKhqr']);
+    Route::get('/payment/khqr/status/{sessionId}', [PaymentController::class, 'checkKhqrStatus']);
 
     // Order Creation, Tracking & Invoices
     Route::post('/orders', [OrderController::class, 'store']);
