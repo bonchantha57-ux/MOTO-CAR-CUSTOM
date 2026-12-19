@@ -64,9 +64,14 @@ const handleSearch = () => {
 
 const handleDelete = async (prod: any) => {
   if (confirm(`Are you sure you want to permanently delete "${prod.name}" from the database?`)) {
+    errorMessage.value = ''
     try {
       const res = await axios.delete(`/api/v1/admin/products/${prod.id}`)
       successMessage.value = res.data.message || 'Product deleted successfully from database.'
+      try {
+        sessionStorage.removeItem('admin_cached_products')
+        sessionStorage.removeItem('admin_cached_stats')
+      } catch (e) {}
       fetchProducts()
       setTimeout(() => { successMessage.value = '' }, 4000)
     } catch (err: any) {

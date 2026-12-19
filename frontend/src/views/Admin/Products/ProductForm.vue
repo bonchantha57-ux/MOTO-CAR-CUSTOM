@@ -141,7 +141,7 @@ onMounted(async () => {
           is_new_arrival: Boolean(p.is_new_arrival),
           is_featured: Boolean(p.is_featured),
         }
-        imagePreview.value = p.thumbnail || ''
+        imagePreview.value = formatImageUrl(p.thumbnail || '', '')
       }
     }
   } catch (err) {
@@ -225,25 +225,34 @@ const handleSubmit = async () => {
     return
   }
 
+  const rawThumb = (form.value.thumbnail || imagePreview.value || '').trim()
+  const isLocalPreviewOnly = rawThumb.startsWith('data:') || rawThumb.startsWith('blob:')
+  if (selectedFile.value && (!form.value.thumbnail || isLocalPreviewOnly)) {
+    errorMessage.value = 'Image upload did not finish or failed. Please re-upload the image or paste a valid image URL.'
+    return
+  }
+
+  const resolvedThumbnail = !isLocalPreviewOnly && rawThumb ? formatImageUrl(rawThumb, '') : undefined
+
   isSubmitting.value = true
   try {
     const payload = {
       name: form.value.name,
       sku: form.value.sku || undefined,
-      category_id: form.value.category_id,
-      brand_id: form.value.brand_id || null,
+      category_id: Number(form.value.category_id),
+      brand_id: form.value.brand_id ? Number(form.value.brand_id) : null,
       b2c_price: Number(form.value.b2c_price),
       compare_at_price: form.value.compare_at_price ? Number(form.value.compare_at_price) : null,
       b2b_price: form.value.b2b_price ? Number(form.value.b2b_price) : undefined,
       badge: form.value.badge || null,
-      is_on_sale: form.value.is_on_sale ? 1 : 0,
-      is_new_arrival: form.value.is_new_arrival ? 1 : 0,
-      is_featured: form.value.is_featured ? 1 : 0,
+      is_on_sale: Boolean(form.value.is_on_sale),
+      is_new_arrival: Boolean(form.value.is_new_arrival),
+      is_featured: Boolean(form.value.is_featured),
       stock_quantity: Number(form.value.stock_quantity),
       vehicle_type: form.value.vehicle_type,
       short_description: form.value.short_description,
       description: form.value.description,
-      thumbnail: form.value.thumbnail || imagePreview.value || undefined,
+      thumbnail: resolvedThumbnail,
     }
 
     if (isEditMode.value) {
@@ -267,8 +276,19 @@ const handleSubmit = async () => {
       form.value.description = ''
       removeImage()
     }
+
+    try {
+      sessionStorage.removeItem('admin_cached_products')
+      sessionStorage.removeItem('admin_cached_stats')
+    } catch (e) {}
   } catch (err: any) {
-    errorMessage.value = err.response?.data?.message || err.message || 'Failed to save product.'
+    const fieldErrors = err.response?.data?.errors
+    if (fieldErrors && typeof fieldErrors === 'object') {
+      const firstErr = Object.values(fieldErrors).flat()[0] as string | undefined
+      errorMessage.value = firstErr || err.response?.data?.message || 'Validation error.'
+    } else {
+      errorMessage.value = err.response?.data?.message || err.message || 'Failed to save product.'
+    }
   } finally {
     isSubmitting.value = false
   }
@@ -627,8 +647,8 @@ const handleSubmit = async () => {
               <label class="lbl">{{ langStore.t.admin?.orPasteUrl || 'Or Paste Image URL directly:' }}</label>
               <input 
                 v-model="form.thumbnail" 
-                type="url" 
-                placeholder="https://... (Cloudflare R2 or Web URL)" 
+                type="text" 
+                placeholder="https://... or /images/... (Web URL)" 
                 class="custom-input"
                 @input="imagePreview = form.thumbnail"
               />

@@ -96,6 +96,7 @@ const handleSearch = () => {
 
 // Open Password Modal
 const openPasswordModal = (user: any) => {
+  errorMessage.value = ''
   selectedUserForPassword.value = user
   newPassword.value = ''
   isPasswordModalOpen.value = true
@@ -125,6 +126,7 @@ const handleResetPassword = async () => {
 
 // Open Edit Modal
 const openEditModal = (user: any) => {
+  errorMessage.value = ''
   editForm.value = {
     id: user.id,
     name: user.name,
@@ -221,7 +223,7 @@ const handleCreateUser = async () => {
     const res = await axios.post('/api/v1/admin/users', createForm.value)
     successMessage.value = res.data.message || 'New user account created successfully in database!'
     isCreateModalOpen.value = false
-    createForm.value = { name: '', email: '', phone: '', role: 'customer', password: '' }
+    createForm.value = { name: '', email: '', phone: '', role: 'customer', password: '', avatar: '' }
     fetchUsers()
     setTimeout(() => { successMessage.value = '' }, 4000)
   } catch (err: any) {

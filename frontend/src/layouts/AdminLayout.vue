@@ -99,21 +99,19 @@ const handleAdminAvatarUpload = async (e: Event) => {
     if (res.data.url) {
       const savedUrl = formatImageUrl(res.data.url)
       adminForm.value.avatar = savedUrl
-      
-      // Auto save to DB for Admin (Target Super Admin User ID 1)
-      const adminId = 1
+
+      const adminId = authStore.user?.id || 1
       await axios.put(`/api/v1/admin/users/${adminId}`, {
         name: adminForm.value.name,
         email: adminForm.value.email,
         phone: adminForm.value.phone,
-        role: 'super_admin',
+        role: authStore.user?.role || 'super_admin',
         avatar: savedUrl
       })
 
-      // Only update authStore if logged-in user is actually the super admin
-      if (authStore.user && (authStore.user.role === 'super_admin' || authStore.user.id === 1)) {
+      if (authStore.user && authStore.user.id === adminId) {
         authStore.user.avatar_url = savedUrl
-        authStore.user.avatar = savedUrl
+        ;(authStore.user as any).avatar = savedUrl
         localStorage.setItem('auth_user', JSON.stringify(authStore.user))
       }
       adminSuccess.value = 'Admin profile picture updated & saved!'
@@ -131,17 +129,16 @@ const saveAdminProfile = async () => {
   isSavingAdmin.value = true
   adminError.value = ''
   try {
-    const adminId = 1
+    const adminId = authStore.user?.id || 1
     await axios.put(`/api/v1/admin/users/${adminId}`, {
       name: adminForm.value.name,
       email: adminForm.value.email,
       phone: adminForm.value.phone,
-      role: 'super_admin',
+      role: authStore.user?.role || 'super_admin',
       avatar: adminForm.value.avatar
     })
 
-    // Only update authStore if logged-in user is actually the super admin
-    if (authStore.user && (authStore.user.role === 'super_admin' || authStore.user.id === 1)) {
+    if (authStore.user && authStore.user.id === adminId) {
       authStore.user.name = adminForm.value.name
       authStore.user.phone = adminForm.value.phone
       authStore.user.avatar_url = adminForm.value.avatar

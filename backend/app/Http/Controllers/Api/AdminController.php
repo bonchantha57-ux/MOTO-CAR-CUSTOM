@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\DatabaseHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class AdminController extends Controller
@@ -29,11 +31,11 @@ class AdminController extends Controller
         }
 
         if ($request->filled('q')) {
-            $q = $request->q;
-            $query->where(function ($w) use ($q) {
-                $w->where('name', 'like', "%{$q}%")
-                  ->orWhere('email', 'like', "%{$q}%")
-                  ->orWhere('phone', 'like', "%{$q}%");
+            $qLower = '%' . strtolower(trim((string) $request->q)) . '%';
+            $query->where(function ($w) use ($qLower) {
+                $w->whereRaw('LOWER(COALESCE(name, \'\')) LIKE ?', [$qLower])
+                  ->orWhereRaw('LOWER(COALESCE(email, \'\')) LIKE ?', [$qLower])
+                  ->orWhereRaw('LOWER(COALESCE(phone, \'\')) LIKE ?', [$qLower]);
             });
         }
 
@@ -57,8 +59,10 @@ class AdminController extends Controller
             'phone' => 'nullable|string|max:30',
             'role' => 'required|in:customer,b2b_client,admin,super_admin',
             'password' => 'required|string|min:6',
-            'avatar' => 'nullable|string|max:500',
+            'avatar' => 'nullable|string|max:2048',
         ]);
+
+        DatabaseHelper::syncSequence('users');
 
         $userId = DB::table('users')->insertGetId([
             'name' => $validated['name'],
@@ -91,7 +95,7 @@ class AdminController extends Controller
             'phone' => 'nullable|string|max:30',
             'role' => 'required|in:customer,b2b_client,admin,super_admin',
             'status' => 'nullable|in:active,suspended,banned',
-            'avatar' => 'nullable|string|max:500',
+            'avatar' => 'nullable|string|max:2048',
         ]);
 
         $updateData = [
@@ -160,13 +164,32 @@ class AdminController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Root Super Admin cannot be deleted.'], 403);
         }
 
-        DB::table('users')->where('id', $id)->delete();
-        DB::table('personal_access_tokens')->where('tokenable_id', $id)->delete();
+        // Prevent deleting users that own historical orders or garage bookings
+        $hasOrders = DB::table('orders')->where('user_id', $id)->exists();
+        $hasBookings = DB::table('garage_bookings')->where('user_id', $id)->exists();
+        if ($hasOrders || $hasBookings) {
+            return response()->json([
+                'status' => 'error',
+                'message' => "Cannot delete {$user->name} because this account has existing orders or garage bookings. Change status to 'suspended' instead.",
+            ], 422);
+        }
 
-        return response()->json([
-            'status' => 'success',
-            'message' => "User {$user->name} was completely deleted from database.",
-        ]);
+        try {
+            DB::table('personal_access_tokens')->where('tokenable_id', $id)->delete();
+            DB::table('users')->where('id', $id)->delete();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => "User {$user->name} was completely deleted from database.",
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Failed to delete user', ['id' => $id, 'error' => $e->getMessage()]);
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to delete user: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 
     // ==========================================
@@ -192,20 +215,20 @@ class AdminController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'category_id' => 'required|integer',
-            'brand_id' => 'nullable|integer',
-            'sku' => 'nullable|string|max:100',
-            'b2c_price' => 'required|numeric|min:0',
-            'b2b_price' => 'nullable|numeric|min:0',
-            'compare_at_price' => 'nullable|numeric|min:0',
+            'category_id' => 'required|integer|exists:categories,id',
+            'brand_id' => 'nullable|integer|exists:brands,id',
+            'sku' => "nullable|string|max:100|unique:products,sku,{$id}",
+            'b2c_price' => 'required|numeric|min:0|max:99999999.99',
+            'b2b_price' => 'nullable|numeric|min:0|max:99999999.99',
+            'compare_at_price' => 'nullable|numeric|min:0|max:99999999.99',
             'is_on_sale' => 'nullable|boolean',
             'is_new_arrival' => 'nullable|boolean',
             'is_featured' => 'nullable|boolean',
             'badge' => 'nullable|string|max:50',
-            'stock_quantity' => 'nullable|integer|min:0',
+            'stock_quantity' => 'nullable|integer|min:0|max:2147483647',
             'short_description' => 'nullable|string',
             'description' => 'nullable|string',
-            'thumbnail' => 'nullable|string',
+            'thumbnail' => 'nullable|string|max:2048',
             'status' => 'nullable|in:active,inactive,draft',
         ]);
 
@@ -214,38 +237,55 @@ class AdminController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Product not found.'], 404);
         }
 
-        $b2bPrice = !empty($validated['b2b_price']) ? $validated['b2b_price'] : ($validated['b2c_price'] * 0.82);
+        $thumbnail = $validated['thumbnail'] ?? null;
+        if (is_string($thumbnail) && (str_starts_with($thumbnail, 'data:') || str_starts_with($thumbnail, 'blob:'))) {
+            $thumbnail = null;
+        }
+
+        $b2bPrice = isset($validated['b2b_price']) && $validated['b2b_price'] !== ''
+            ? $validated['b2b_price']
+            : round(floatval($validated['b2c_price']) * 0.82, 2);
 
         $updateData = [
-            'category_id' => $validated['category_id'],
-            'brand_id' => $validated['brand_id'] ?? null,
+            'category_id' => intval($validated['category_id']),
+            'brand_id' => !empty($validated['brand_id']) ? intval($validated['brand_id']) : null,
             'name' => $validated['name'],
-            'sku' => !empty($validated['sku']) ? $validated['sku'] : $product->sku,
+            'sku' => !empty($validated['sku']) ? trim($validated['sku']) : $product->sku,
             'short_description' => $validated['short_description'] ?? null,
             'description' => $validated['description'] ?? null,
-            'thumbnail' => $validated['thumbnail'] ?: $product->thumbnail,
+            'thumbnail' => $thumbnail ?: $product->thumbnail,
             'b2c_price' => $validated['b2c_price'],
             'b2b_price' => $b2bPrice,
             'compare_at_price' => array_key_exists('compare_at_price', $validated) ? $validated['compare_at_price'] : $product->compare_at_price,
-            'is_on_sale' => array_key_exists('is_on_sale', $validated) ? ($validated['is_on_sale'] ? 1 : 0) : $product->is_on_sale,
-            'is_new_arrival' => array_key_exists('is_new_arrival', $validated) ? ($validated['is_new_arrival'] ? 1 : 0) : $product->is_new_arrival,
-            'is_featured' => array_key_exists('is_featured', $validated) ? ($validated['is_featured'] ? 1 : 0) : $product->is_featured,
+            'is_on_sale' => array_key_exists('is_on_sale', $validated) ? filter_var($validated['is_on_sale'], FILTER_VALIDATE_BOOLEAN) : (bool) $product->is_on_sale,
+            'is_new_arrival' => array_key_exists('is_new_arrival', $validated) ? filter_var($validated['is_new_arrival'], FILTER_VALIDATE_BOOLEAN) : (bool) $product->is_new_arrival,
+            'is_featured' => array_key_exists('is_featured', $validated) ? filter_var($validated['is_featured'], FILTER_VALIDATE_BOOLEAN) : (bool) $product->is_featured,
             'badge' => array_key_exists('badge', $validated) ? $validated['badge'] : $product->badge,
             'stock_quantity' => $validated['stock_quantity'] ?? $product->stock_quantity,
             'status' => $validated['status'] ?? 'active',
             'updated_at' => now(),
         ];
 
-        DB::table('products')->where('id', $id)->update($updateData);
+        try {
+            DB::table('products')->where('id', $id)->update($updateData);
+            DatabaseHelper::clearCatalogCaches();
 
-        return response()->json([
-            'status' => 'success',
-            'message' => "Product '{$validated['name']}' updated successfully in database!",
-        ]);
+            return response()->json([
+                'status' => 'success',
+                'message' => "Product '{$validated['name']}' updated successfully in database!",
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Product update failed', ['id' => $id, 'error' => $e->getMessage()]);
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to update product: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 
     /**
-     * Delete product from database
+     * Delete product from database (soft-archive if referenced by existing order_items)
      */
     public function destroyProduct($id)
     {
@@ -254,13 +294,35 @@ class AdminController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Product not found.'], 404);
         }
 
-        DB::table('products')->where('id', $id)->delete();
-        DB::table('product_images')->where('product_id', $id)->delete();
+        try {
+            DB::table('cart_items')->where('product_id', $id)->delete();
+            DB::table('wishlists')->where('product_id', $id)->delete();
 
-        return response()->json([
-            'status' => 'success',
-            'message' => "Product '{$product->name}' has been permanently deleted from database.",
-        ]);
+            if (DB::table('order_items')->where('product_id', $id)->exists()) {
+                DB::table('products')->where('id', $id)->update([
+                    'status' => 'archived',
+                    'deleted_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            } else {
+                DB::table('product_images')->where('product_id', $id)->delete();
+                DB::table('products')->where('id', $id)->delete();
+            }
+
+            DatabaseHelper::clearCatalogCaches();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => "Product '{$product->name}' has been deleted from catalog.",
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Product deletion failed', ['id' => $id, 'error' => $e->getMessage()]);
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to delete product: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 
     // ==========================================

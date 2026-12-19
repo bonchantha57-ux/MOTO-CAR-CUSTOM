@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Support\DatabaseHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -91,8 +93,13 @@ class ProductController extends Controller
                 'brands.name as brand_name',
                 'brands.slug as brand_slug'
             )
-            ->where('products.slug', $slug)
-            ->orWhere('products.id', is_numeric($slug) ? $slug : 0)
+            ->where(function ($q) use ($slug) {
+                $q->where('products.slug', $slug);
+                if (ctype_digit((string) $slug)) {
+                    $q->orWhere('products.id', intval($slug));
+                }
+            })
+            ->whereNull('products.deleted_at')
             ->first();
 
         if (!$product) {
@@ -113,6 +120,34 @@ class ProductController extends Controller
     }
 
     /**
+     * Store an uploaded image file on public disk and mirror to public/storage.
+     */
+    private function storePublicImage($file, string $folder = 'products', ?string $baseName = null): array
+    {
+        $rawName = $baseName ?? pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+        $slugPart = Str::limit(Str::slug((string) $rawName), 60, '');
+        if ($slugPart === '') {
+            $slugPart = 'image';
+        }
+
+        $ext = strtolower((string) ($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'png'));
+        $fileName = time() . '_' . $slugPart . '_' . strtolower(Str::random(4)) . '.' . $ext;
+
+        $path = $file->storeAs($folder, $fileName, 'public');
+
+        $publicDir = public_path("storage/{$folder}");
+        if (!file_exists($publicDir)) {
+            @mkdir($publicDir, 0755, true);
+        }
+        @copy(storage_path("app/public/{$path}"), "{$publicDir}/{$fileName}");
+
+        return [
+            'path' => $path,
+            'url' => asset('storage/' . $path),
+        ];
+    }
+
+    /**
      * Upload an image file (returns public access URL)
      */
     public function uploadImage(Request $request)
@@ -122,31 +157,17 @@ class ProductController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $fileName = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->getClientOriginalExtension();
-            
             $folder = $request->input('folder', 'products');
-            if (!in_array($folder, ['products', 'avatars', 'profiles'])) {
+            if (!in_array($folder, ['products', 'avatars', 'profiles'], true)) {
                 $folder = 'products';
             }
 
-            // Store locally in public/storage
-            $path = $file->storeAs($folder, $fileName, 'public');
-            
-            // Also copy to public/storage for direct web server access on exFAT/Windows drives
-            $publicDir = public_path("storage/{$folder}");
-            if (!file_exists($publicDir)) {
-                @mkdir($publicDir, 0755, true);
-            }
-            @copy(storage_path("app/public/{$path}"), "{$publicDir}/{$fileName}");
-            
-            // Generate full URL
-            $url = asset('storage/' . $path);
+            $stored = $this->storePublicImage($request->file('image'), $folder);
 
             return response()->json([
                 'status' => 'success',
-                'url' => $url,
-                'path' => $path,
+                'url' => $stored['url'],
+                'path' => $stored['path'],
                 'message' => 'Image uploaded successfully!',
             ]);
         }
@@ -161,76 +182,85 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'category_id' => 'required|integer',
-            'brand_id' => 'nullable|integer',
-            'sku' => 'nullable|string|max:100',
-            'b2c_price' => 'required|numeric|min:0',
-            'b2b_price' => 'nullable|numeric|min:0',
-            'compare_at_price' => 'nullable|numeric|min:0',
+            'category_id' => 'required|integer|exists:categories,id',
+            'brand_id' => 'nullable|integer|exists:brands,id',
+            'sku' => 'nullable|string|max:100|unique:products,sku',
+            'b2c_price' => 'required|numeric|min:0|max:99999999.99',
+            'b2b_price' => 'nullable|numeric|min:0|max:99999999.99',
+            'compare_at_price' => 'nullable|numeric|min:0|max:99999999.99',
             'is_on_sale' => 'nullable|boolean',
             'is_new_arrival' => 'nullable|boolean',
             'is_featured' => 'nullable|boolean',
             'badge' => 'nullable|string|max:50',
-            'stock_quantity' => 'nullable|integer|min:0',
+            'stock_quantity' => 'nullable|integer|min:0|max:2147483647',
             'short_description' => 'nullable|string',
             'description' => 'nullable|string',
-            'thumbnail' => 'nullable|string',
+            'thumbnail' => 'nullable|string|max:2048',
             'image_file' => 'nullable|image|max:10240',
         ]);
 
         $thumbnailUrl = $validated['thumbnail'] ?? null;
+        if (is_string($thumbnailUrl) && (str_starts_with($thumbnailUrl, 'data:') || str_starts_with($thumbnailUrl, 'blob:'))) {
+            $thumbnailUrl = null;
+        }
 
         // If an image file was uploaded directly in the form
         if ($request->hasFile('image_file')) {
-            $file = $request->file('image_file');
-            $fileName = time() . '_' . Str::slug($validated['name']) . '.' . $file->getClientOriginalExtension();
-            $path = $file->storeAs('products', $fileName, 'public');
-            
-            $publicDir = public_path('storage/products');
-            if (!file_exists($publicDir)) {
-                @mkdir($publicDir, 0755, true);
-            }
-            @copy(storage_path("app/public/{$path}"), "{$publicDir}/{$fileName}");
-
-            $thumbnailUrl = asset('storage/' . $path);
+            $stored = $this->storePublicImage($request->file('image_file'), 'products', $validated['name']);
+            $thumbnailUrl = $stored['url'];
         }
 
-        $sku = !empty($validated['sku']) ? $validated['sku'] : ('MCC-' . strtoupper(Str::random(6)));
+        $sku = !empty($validated['sku']) ? trim($validated['sku']) : ('MCC-' . strtoupper(Str::random(6)));
         $slug = Str::slug($validated['name']) . '-' . strtolower(Str::random(4));
+        if (empty($slug) || str_starts_with($slug, '-')) {
+            $slug = 'product-' . strtolower(Str::random(6));
+        }
 
-        $b2bPrice = !empty($validated['b2b_price']) ? $validated['b2b_price'] : ($validated['b2c_price'] * 0.82);
+        $b2bPrice = isset($validated['b2b_price']) && $validated['b2b_price'] !== ''
+            ? $validated['b2b_price']
+            : round(floatval($validated['b2c_price']) * 0.82, 2);
 
-        $productId = DB::table('products')->insertGetId([
-            'category_id' => $validated['category_id'],
-            'brand_id' => $validated['brand_id'] ?? null,
-            'name' => $validated['name'],
-            'slug' => $slug,
-            'sku' => $sku,
-            'short_description' => $validated['short_description'] ?? null,
-            'description' => $validated['description'] ?? null,
-            'thumbnail' => $thumbnailUrl ?: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=600&q=80',
-            'b2c_price' => $validated['b2c_price'],
-            'b2b_price' => $b2bPrice,
-            'compare_at_price' => !empty($validated['compare_at_price']) ? $validated['compare_at_price'] : null,
-            'is_on_sale' => !empty($validated['is_on_sale']) ? 1 : 0,
-            'is_new_arrival' => !empty($validated['is_new_arrival']) ? 1 : 0,
-            'is_featured' => !empty($validated['is_featured']) ? 1 : 0,
-            'badge' => !empty($validated['badge']) ? $validated['badge'] : null,
-            'stock_quantity' => $validated['stock_quantity'] ?? 10,
-            'status' => 'active',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        try {
+            DatabaseHelper::syncSequence('products');
 
-        Cache::forget('api_categories');
-        Cache::forget('api_brands');
+            $productId = DB::table('products')->insertGetId([
+                'category_id' => intval($validated['category_id']),
+                'brand_id' => !empty($validated['brand_id']) ? intval($validated['brand_id']) : null,
+                'name' => $validated['name'],
+                'slug' => $slug,
+                'sku' => $sku,
+                'short_description' => $validated['short_description'] ?? null,
+                'description' => $validated['description'] ?? null,
+                'thumbnail' => $thumbnailUrl ?: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=600&q=80',
+                'b2c_price' => $validated['b2c_price'],
+                'b2b_price' => $b2bPrice,
+                'compare_at_price' => isset($validated['compare_at_price']) && $validated['compare_at_price'] !== '' ? $validated['compare_at_price'] : null,
+                'is_on_sale' => filter_var($validated['is_on_sale'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                'is_new_arrival' => filter_var($validated['is_new_arrival'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                'is_featured' => filter_var($validated['is_featured'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                'badge' => !empty($validated['badge']) ? $validated['badge'] : null,
+                'stock_quantity' => isset($validated['stock_quantity']) ? intval($validated['stock_quantity']) : 10,
+                'status' => 'active',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
 
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Product created successfully and is now LIVE on store!',
-            'product_id' => $productId,
-            'slug' => $slug,
-        ], 201);
+            DatabaseHelper::clearCatalogCaches();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Product created successfully and is now LIVE on store!',
+                'product_id' => $productId,
+                'slug' => $slug,
+            ], 201);
+        } catch (\Throwable $e) {
+            Log::error('Product creation failed', ['error' => $e->getMessage()]);
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to create product: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 
     /**

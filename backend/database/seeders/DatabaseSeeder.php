@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Support\DatabaseHelper;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -160,5 +161,8 @@ class DatabaseSeeder extends Seeder
         foreach ($products as $prod) {
             DB::table('products')->updateOrInsert(['id' => $prod['id']], array_merge($prod, ['created_at' => now(), 'updated_at' => now()]));
         }
+
+        // Keep PostgreSQL auto-increment sequences synced past seeded explicit IDs
+        DatabaseHelper::syncAllSequences();
     }
 }
