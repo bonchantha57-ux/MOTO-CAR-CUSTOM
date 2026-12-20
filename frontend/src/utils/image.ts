@@ -23,8 +23,11 @@ export function formatImageUrl(url?: string | null, fallback = DEFAULT_AVATAR): 
     return '/storage/' + trimmed.split(':8000/storage/')[1]
   }
 
-  // Upgrade http:// Render API URLs to https:// to avoid mixed-content blocking
-  if (trimmed.startsWith('http://motocar-custom-api.onrender.com/')) {
+  // Upgrade http:// Render API URLs and migrate suspended Render host URLs to the active HTTPS Render service
+  if (/^https?:\/\/motocar-custom-api\.onrender\.com\//i.test(trimmed)) {
+    return trimmed.replace(/^https?:\/\/motocar-custom-api\.onrender\.com\//i, 'https://motocar-custom-api-jmzn.onrender.com/')
+  }
+  if (trimmed.startsWith('http://motocar-custom-api-jmzn.onrender.com/')) {
     return 'https://' + trimmed.slice('http://'.length)
   }
 

@@ -1,6 +1,6 @@
 class ApiConfig {
   /// Live Render Backend API (shared with the MotoCar Custom web app)
-  static const String baseUrl = 'https://motocar-custom-api.onrender.com/api';
+  static const String baseUrl = 'https://motocar-custom-api-jmzn.onrender.com/api';
 
   /// Live Vercel Frontend URL for resolving relative product/brand images (e.g. /images/...)
   static const String webAssetBaseUrl = 'https://moto-car-custom-ten.vercel.app';
@@ -15,7 +15,7 @@ class ApiConfig {
       return trimmed;
     }
     if (trimmed.startsWith('/storage/')) {
-      return 'https://motocar-custom-api.onrender.com$trimmed';
+      return 'https://motocar-custom-api-jmzn.onrender.com$trimmed';
     }
     if (trimmed.startsWith('/')) {
       return '$webAssetBaseUrl$trimmed';

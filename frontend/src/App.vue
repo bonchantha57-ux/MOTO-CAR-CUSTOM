@@ -10,14 +10,16 @@ const langStore = useLanguageStore()
 let keepAliveTimer: any = null
 
 onMounted(() => {
-  // 1. Warm up Railway backend immediately on page open
+  // 1. Warm up backend on initial page open
   axios.get('/up').catch(() => {})
   axios.get('/api/v1/products?per_page=12').catch(() => {})
 
-  // 2. Periodic keep-alive ping every 4 minutes while browser tab is active
+  // 2. Gentle keep-alive ping every 10 minutes only while tab is visible (preserves Render Free quota)
   keepAliveTimer = setInterval(() => {
-    axios.get('/up').catch(() => {})
-  }, 4 * 60 * 1000)
+    if (!document.hidden) {
+      axios.get('/up').catch(() => {})
+    }
+  }, 10 * 60 * 1000)
 })
 
 onUnmounted(() => {

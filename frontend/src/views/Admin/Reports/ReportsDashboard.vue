@@ -112,10 +112,12 @@ onMounted(() => {
     }
   })
 
-  // Background silent polling every 3 seconds
+  // Background silent polling every 12 seconds while tab is visible
   pollTimer = setInterval(() => {
-    fetchReportsData(true)
-  }, 3000)
+    if (!document.hidden) {
+      fetchReportsData(true)
+    }
+  }, 12000)
 })
 
 onUnmounted(() => {

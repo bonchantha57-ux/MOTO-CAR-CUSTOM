@@ -1,7 +1,7 @@
 # MotoCar Custom — Flutter Mobile App (Android & iOS)
 
 Customer Shop Mobile App connected directly to the live MotoCar Custom REST API:
-- **Backend API:** `https://motocar-custom-api.onrender.com/api`
+- **Backend API:** `https://motocar-custom-api-jmzn.onrender.com/api`
 - **Theme:** Midnight Slate + Royal Sapphire Blue (matching the Web App)
 
 ## Features

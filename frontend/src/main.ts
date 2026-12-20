@@ -3,14 +3,11 @@ import { createPinia } from 'pinia'
 import axios from 'axios'
 import router from './router'
 import App from './App.vue'
+import { API_ORIGIN } from './services/api'
 import './style.css'
 
 // Configure global Axios baseURL so all direct axios.get('/api/v1/...') calls reach the Render backend
-const envApiUrl = (import.meta.env.VITE_API_BASE_URL as string) || ''
-const rawApiUrl = (!envApiUrl || envApiUrl.includes('railway.app'))
-  ? 'https://motocar-custom-api.onrender.com'
-  : envApiUrl
-axios.defaults.baseURL = rawApiUrl.replace(/\/api\/?$/, '').replace(/\/$/, '')
+axios.defaults.baseURL = API_ORIGIN
 
 // Attach auth token to all axios calls automatically
 axios.interceptors.request.use((config) => {

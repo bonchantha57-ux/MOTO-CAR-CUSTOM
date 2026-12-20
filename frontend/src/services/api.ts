@@ -1,11 +1,15 @@
 import axios from 'axios'
 
+export const DEFAULT_API_ORIGIN = 'https://motocar-custom-api-jmzn.onrender.com'
 const envBaseUrl = (import.meta.env.VITE_API_BASE_URL as string) || ''
-const rawBaseUrl = (!envBaseUrl || envBaseUrl.includes('railway.app'))
-  ? 'https://motocar-custom-api.onrender.com'
-  : envBaseUrl
-const cleanBaseUrl = rawBaseUrl.replace(/\/+$/, '')
-const apiBase = cleanBaseUrl.endsWith('/api') ? cleanBaseUrl : `${cleanBaseUrl}/api`
+const isStaleHost =
+  !envBaseUrl ||
+  envBaseUrl.includes('railway.app') ||
+  /^https?:\/\/motocar-custom-api\.onrender\.com(\/|$)/i.test(envBaseUrl.trim())
+export const API_ORIGIN = (isStaleHost ? DEFAULT_API_ORIGIN : envBaseUrl)
+  .replace(/\/api\/?$/, '')
+  .replace(/\/+$/, '')
+const apiBase = `${API_ORIGIN}/api`
 
 const api = axios.create({
   baseURL: apiBase,

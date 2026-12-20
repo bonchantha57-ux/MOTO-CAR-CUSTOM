@@ -150,10 +150,12 @@ onMounted(() => {
     }
   })
 
-  // 2. Background polling every 2.5 seconds (for cross-browser / mobile purchases)
+  // 2. Background polling every 10 seconds only while tab is visible
   pollingTimer = setInterval(() => {
-    fetchOrders(true)
-  }, 2500)
+    if (!document.hidden) {
+      fetchOrders(true)
+    }
+  }, 10000)
 })
 
 onUnmounted(() => {

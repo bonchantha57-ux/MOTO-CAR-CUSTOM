@@ -97,10 +97,12 @@ onMounted(() => {
     }
   })
 
-  // Periodic background check every 3.5s
+  // Periodic background check every 12s while tab is visible
   dashPollingTimer = setInterval(() => {
-    fetchDashboardData(true)
-  }, 3500)
+    if (!document.hidden) {
+      fetchDashboardData(true)
+    }
+  }, 12000)
 })
 
 onUnmounted(() => {
