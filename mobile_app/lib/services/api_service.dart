@@ -137,6 +137,8 @@ class ApiService {
     required double shippingFee,
     required double totalAmount,
     required String paymentMethod,
+    String? paymentSessionId,
+    String? paymentReference,
     String? notes,
   }) async {
     final uri = Uri.parse('${ApiConfig.baseUrl}/v1/orders');
@@ -149,6 +151,10 @@ class ApiService {
         'shipping_fee': shippingFee,
         'total_amount': totalAmount,
         'payment_method': paymentMethod,
+        if (paymentSessionId != null && paymentSessionId.isNotEmpty)
+          'payment_session_id': paymentSessionId,
+        if (paymentReference != null && paymentReference.isNotEmpty)
+          'payment_reference': paymentReference,
         'order_type': 'b2c',
         'notes': notes ?? 'Mobile App Order (MotoCar Custom Flutter)',
       }),

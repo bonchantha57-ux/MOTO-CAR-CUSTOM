@@ -172,11 +172,24 @@ const saveQrSuccess = ref(false)
 // Real ABA PayWay / Bakong KHQR Auto-Payment State
 const khqrSessionId = ref('')
 const khqrDataUrl = ref('')
+const khqrAbaDeepLink = ref('')
 const khqrStatus = ref<'idle' | 'loading' | 'pending' | 'paid' | 'error'>('idle')
 const khqrTranId = ref('')
 const khqrError = ref('')
 let khqrSse: EventSource | null = null
 let khqrPollInterval: ReturnType<typeof setInterval> | null = null
+
+const isAwaitingBankVerify = computed(() => {
+  return (selectedPayment.value === 'khqr' || selectedPayment.value === 'aba_pay') && khqrStatus.value !== 'paid'
+})
+
+const selectPaymentMethod = (method: 'khqr' | 'aba_pay' | 'card') => {
+  selectedPayment.value = method
+  validationError.value = ''
+  if ((method === 'khqr' || method === 'aba_pay') && !khqrDataUrl.value && khqrStatus.value !== 'loading' && isShippingValid.value) {
+    generateLiveKhqr()
+  }
+}
 
 const stopKhqrListeners = () => {
   if (khqrSse) {
@@ -219,6 +232,7 @@ const generateLiveKhqr = async () => {
 
     if (res.data?.qrDataUrl) {
       khqrDataUrl.value = res.data.qrDataUrl
+      khqrAbaDeepLink.value = res.data.abaDeepLink || res.data.raw?.abaDeepLink || ''
       khqrSessionId.value = res.data.sessionId || ''
       khqrStatus.value = 'pending'
       startKhqrCountdown(Number(res.data.expireSeconds || res.data.raw?.expireSeconds || 180))
@@ -294,7 +308,13 @@ const saveKhqrImage = () => {
 
 // Submit Order / Payment
 const handleCompleteOrder = async () => {
+  if (isSubmitting.value) return
   validationError.value = ''
+
+  if (isAwaitingBankVerify.value) {
+    validationError.value = 'មិនទាន់មានការទូទាត់ប្រាក់ចូលធនាគារនៅឡើយទេ! សូមស្កេន ABA KHQR ជាមុនសិន ប្រព័ន្ធនឹងបញ្ជាក់ដោយស្វ័យប្រវត្តិ (Auto-Verify)។'
+    return
+  }
 
   if (!form.value.fullName.trim()) {
     validationError.value = 'សូមបញ្ចូលឈ្មោះពេញរបស់អ្នកទទួល (Please enter recipient full name)'
@@ -320,6 +340,7 @@ const handleCompleteOrder = async () => {
   isSubmitting.value = true
 
   try {
+    const apiPaymentMethod = selectedPayment.value === 'aba_pay' ? 'khqr' : (selectedPayment.value === 'card' ? 'bank_transfer' : 'khqr')
     const payload = {
       user_id: authStore.user?.id || 1,
       order_type: authStore.isB2B ? 'b2b' : 'b2c',
@@ -336,8 +357,10 @@ const handleCompleteOrder = async () => {
       shipping_fee: shippingFee.value,
       discount_amount: couponDiscount.value,
       total_amount: grandTotal.value,
-      payment_method: selectedPayment.value,
+      payment_method: apiPaymentMethod,
       payment_status: 'paid',
+      payment_session_id: khqrSessionId.value || undefined,
+      payment_reference: khqrTranId.value || undefined,
       customer_name: form.value.fullName,
       phone: form.value.phone,
       shipping_address: `${form.value.address}, ${form.value.khan}, ${form.value.province}`,
@@ -353,18 +376,10 @@ const handleCompleteOrder = async () => {
       headers['Authorization'] = `Bearer ${token}`
     }
 
-    let orderNumber = 'MCC-2026-' + Math.floor(10000 + Math.random() * 90000)
-    let orderId = 1
-
-    try {
-      const res = await axios.post('/api/v1/orders', payload, { headers })
-      if (res.data?.data) {
-        orderNumber = res.data.data.order_number || orderNumber
-        orderId = res.data.data.id || orderId
-      }
-    } catch (apiErr) {
-      console.warn('API sync completed with local order sequence:', apiErr)
-    }
+    const res = await axios.post('/api/v1/orders', payload, { headers })
+    const orderData = res.data?.data
+    const orderNumber = orderData?.order_number || ('MCC-2026-' + Math.floor(10000 + Math.random() * 90000))
+    const orderId = orderData?.id || 1
 
     // Save complete purchase invoice to user's persistent local archive
     const uId = authStore.user?.id || 1
@@ -380,7 +395,7 @@ const handleCompleteOrder = async () => {
       status: 'confirmed',
       payment_method: selectedPayment.value,
       payment_status: 'paid',
-      payment_reference: 'BK-KHQR-' + Math.random().toString(36).substring(2, 10).toUpperCase(),
+      payment_reference: khqrTranId.value || ('BK-KHQR-' + Math.random().toString(36).substring(2, 10).toUpperCase()),
       subtotal: subtotal.value,
       shipping_fee: shippingFee.value,
       discount_amount: couponDiscount.value,
@@ -425,7 +440,7 @@ const handleCompleteOrder = async () => {
     router.push(`/order-confirmation/${orderNumber}`)
   } catch (err: any) {
     console.error('Order creation error:', err)
-    validationError.value = 'មានបញ្ហាបច្ចេកទេសក្នុងការបញ្ជាទិញ។ សូមព្យាយាមម្តងទៀត (Checkout encountered an error, please retry).'
+    validationError.value = err?.response?.data?.message || 'មានបញ្ហាបច្ចេកទេសក្នុងការបញ្ជាទិញ។ សូមព្យាយាមម្តងទៀត (Checkout encountered an error, please retry).'
   } finally {
     isSubmitting.value = false
   }
@@ -622,7 +637,7 @@ onUnmounted(() => {
               <div 
                 class="payment-option-card"
                 :class="{ active: selectedPayment === 'khqr' }"
-                @click="selectedPayment = 'khqr'"
+                @click="selectPaymentMethod('khqr')"
               >
                 <div class="card-radio">
                   <span class="radio-circle"></span>
@@ -642,7 +657,7 @@ onUnmounted(() => {
               <div 
                 class="payment-option-card"
                 :class="{ active: selectedPayment === 'aba_pay' }"
-                @click="selectedPayment = 'aba_pay'"
+                @click="selectPaymentMethod('aba_pay')"
               >
                 <div class="card-radio">
                   <span class="radio-circle"></span>
@@ -662,7 +677,7 @@ onUnmounted(() => {
               <div 
                 class="payment-option-card"
                 :class="{ active: selectedPayment === 'card' }"
-                @click="selectedPayment = 'card'"
+                @click="selectPaymentMethod('card')"
               >
                 <div class="card-radio">
                   <span class="radio-circle"></span>
@@ -822,12 +837,29 @@ onUnmounted(() => {
                           <span>ABA PayWay QR</span>
                           <strong>${{ grandTotal.toLocaleString() }}</strong>
                         </div>
-                        <img 
-                          :src="`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=ABA_PAYWAY_MOTOCAR_${grandTotal}`" 
-                          alt="ABA PayWay QR" 
+                        <img
+                          v-if="khqrDataUrl"
+                          :src="khqrDataUrl"
+                          alt="ABA PayWay QR"
                           class="aba-qr-img"
                         />
-                        <span class="aba-scan-hint">Scan with ABA Mobile</span>
+                        <button
+                          v-else
+                          type="button"
+                          class="btn-qr-action"
+                          @click="generateLiveKhqr"
+                        >
+                          បង្ហាញ ABA KHQR
+                        </button>
+                        <a
+                          v-if="khqrAbaDeepLink"
+                          :href="khqrAbaDeepLink"
+                          class="aba-scan-hint"
+                          style="display: inline-block; text-decoration: underline; color: #2563eb;"
+                        >
+                          Open in ABA Mobile App
+                        </a>
+                        <span v-else class="aba-scan-hint">Scan with ABA Mobile (Auto-Verify)</span>
                       </div>
                     </div>
                   </div>
@@ -1019,15 +1051,26 @@ onUnmounted(() => {
             <button 
               type="button" 
               class="btn-pay-now" 
-              :disabled="isSubmitting"
+              :class="{ 'btn-awaiting-verify': isAwaitingBankVerify }"
+              :disabled="isSubmitting || isAwaitingBankVerify"
               @click="handleCompleteOrder"
             >
               <div v-if="isSubmitting" class="spinner-small"></div>
+              <Clock v-else-if="isAwaitingBankVerify" :size="18" />
               <ShieldCheck v-else :size="20" />
               <span>
-                {{ isSubmitting ? 'កំពុងដំណើរការទូទាត់ប្រាក់...' : `បញ្ជាក់ & ទូទាត់ $${grandTotal.toLocaleString()}` }}
+                {{
+                  isSubmitting
+                    ? 'កំពុងដំណើរការទូទាត់ប្រាក់...'
+                    : isAwaitingBankVerify
+                      ? 'រង់ចាំទូទាត់ចូលធនាគារ (Auto-Verify)...'
+                      : `បញ្ជាក់ & ទូទាត់ $${grandTotal.toLocaleString()}`
+                }}
               </span>
             </button>
+            <p v-if="isAwaitingBankVerify" class="awaiting-verify-hint">
+              សូមស្កេន QR បង់ប្រាក់ចូលធនាគារជាមុនសិន — ប្រព័ន្ធនឹងបញ្ជាក់ដោយស្វ័យប្រវត្តិ (Auto-Verify) ភ្លាមៗពេលទទួលប្រាក់។
+            </p>
 
             <!-- Trust / Security Badges -->
             <div class="trust-footer-badges">
@@ -2075,6 +2118,23 @@ onUnmounted(() => {
 .btn-pay-now:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.btn-pay-now.btn-awaiting-verify {
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px dashed rgba(96, 165, 250, 0.45);
+  color: #93c5fd;
+  box-shadow: none;
+  opacity: 0.92;
+  font-size: 0.92rem;
+}
+
+.awaiting-verify-hint {
+  margin: 0.75rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #94a3b8;
+  text-align: center;
 }
 
 .spinner-small {

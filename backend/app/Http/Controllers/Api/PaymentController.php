@@ -11,7 +11,7 @@ class PaymentController extends Controller
     /**
      * Resolve configured ABA PayWay Auto-Payment gateway settings.
      */
-    private function abapayConfig(): array
+    private static function resolveConfig(): array
     {
         return [
             'base_url' => rtrim((string) config('services.abapay.base_url', 'https://abapay-auto-payment-u830.onrender.com/api/v1'), '/'),
@@ -22,11 +22,60 @@ class PaymentController extends Controller
     }
 
     /**
+     * Verify a real ABA PayWay / Bakong KHQR session directly against the gateway.
+     */
+    public static function verifySession(string $sessionId): array
+    {
+        $cfg = self::resolveConfig();
+
+        try {
+            $response = Http::timeout(20)
+                ->withHeaders([
+                    'Accept' => 'application/json',
+                    'X-API-Key' => $cfg['api_key'],
+                ])
+                ->get("{$cfg['base_url']}/payments/{$sessionId}");
+
+            $payload = $response->json();
+
+            if (!$response->successful() || !is_array($payload)) {
+                return [
+                    'status' => 'pending',
+                    'paid' => false,
+                    'tranId' => null,
+                    'sessionId' => $sessionId,
+                    'message' => 'Waiting for payment confirmation...',
+                    'raw' => $payload,
+                ];
+            }
+
+            $paymentStatus = strtolower((string) ($payload['status'] ?? 'pending'));
+            $isPaid = in_array($paymentStatus, ['paid', 'completed', 'success'], true);
+
+            return [
+                'status' => $paymentStatus,
+                'paid' => $isPaid,
+                'tranId' => $isPaid ? ($payload['tranId'] ?? ($payload['tran_id'] ?? null)) : null,
+                'sessionId' => $sessionId,
+                'raw' => $payload,
+            ];
+        } catch (\Exception $e) {
+            return [
+                'status' => 'pending',
+                'paid' => false,
+                'tranId' => null,
+                'sessionId' => $sessionId,
+                'message' => $e->getMessage(),
+            ];
+        }
+    }
+
+    /**
      * Create a real ABA PayWay / Bakong KHQR payment session via abapay-auto-payment
      */
     public function generateKhqr(Request $request)
     {
-        $cfg = $this->abapayConfig();
+        $cfg = self::resolveConfig();
         $rawAmount = floatval($request->input('amount', '1'));
         $orderId = (string) $request->input('order_id', 'MCC-' . time());
         $inputCurrency = strtoupper((string) $request->input('currency', 'USD'));
@@ -96,42 +145,6 @@ class PaymentController extends Controller
      */
     public function checkKhqrStatus(string $sessionId)
     {
-        $cfg = $this->abapayConfig();
-
-        try {
-            $response = Http::timeout(20)
-                ->withHeaders([
-                    'Accept' => 'application/json',
-                    'X-API-Key' => $cfg['api_key'],
-                ])
-                ->get("{$cfg['base_url']}/payments/{$sessionId}");
-
-            $payload = $response->json();
-
-            if (!$response->successful() || !is_array($payload)) {
-                return response()->json([
-                    'status' => 'pending',
-                    'paid' => false,
-                    'message' => 'Waiting for payment confirmation...',
-                ]);
-            }
-
-            $paymentStatus = strtolower((string) ($payload['status'] ?? 'pending'));
-            $isPaid = in_array($paymentStatus, ['paid', 'completed', 'success'], true);
-
-            return response()->json([
-                'status' => $paymentStatus,
-                'paid' => $isPaid,
-                'tranId' => $isPaid ? ($payload['tranId'] ?? ($payload['tran_id'] ?? null)) : null,
-                'sessionId' => $sessionId,
-                'raw' => $payload,
-            ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => 'pending',
-                'paid' => false,
-                'message' => $e->getMessage(),
-            ]);
-        }
+        return response()->json(self::verifySession($sessionId));
     }
 }

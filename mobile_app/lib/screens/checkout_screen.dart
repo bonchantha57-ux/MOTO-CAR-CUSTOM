@@ -199,6 +199,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Future<void> _submitOrder() async {
     final cart = context.read<CartProvider>();
     if (cart.isEmpty || _submitting) return;
+    if (_paymentMethod == 'khqr' && !_isPaid) {
+      _showError('មិនទាន់មានការទូទាត់ចូលធនាគារទេ! សូមស្កេន KHQR និងរង់ចាំ Auto-Verify ជាមុនសិន។');
+      return;
+    }
     if (!_validateShippingInfo()) {
       setState(() => _step = 0);
       return;
@@ -222,6 +226,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         shippingFee: cart.shippingFee,
         totalAmount: cart.total,
         paymentMethod: _paymentMethod,
+        paymentSessionId: _sessionId,
+        paymentReference: _tranId,
         notes: details,
       );
 
@@ -869,16 +875,23 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         SizedBox(
           width: double.infinity,
           child: ElevatedButton.icon(
-            onPressed: _submitting || cart.isEmpty ? null : _submitOrder,
+            onPressed: _submitting || cart.isEmpty || (_paymentMethod == 'khqr' && !_isPaid)
+                ? null
+                : _submitOrder,
             icon: _submitting
                 ? const SizedBox(
                     height: 18,
                     width: 18,
                     child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                   )
-                : const Icon(Icons.check_circle_outline_rounded, size: 19),
+                : Icon(
+                    _paymentMethod == 'khqr' && !_isPaid
+                        ? Icons.lock_clock_rounded
+                        : Icons.check_circle_outline_rounded,
+                    size: 19,
+                  ),
             label: Text(_paymentMethod == 'khqr'
-                ? 'បញ្ជាក់ការបញ្ជាទិញ (បានស្កេនរួច)'
+                ? (_isPaid ? 'បានទូទាត់ជោគជ័យ! បញ្ចប់ការបញ្ជាទិញ' : 'កំពុងរង់ចាំ Auto-Verify ពីធនាគារ...')
                 : 'បញ្ជាក់ការបញ្ជាទិញ (COD)'),
           ),
         ),

@@ -71,10 +71,70 @@ class OrderController extends Controller
         $discountAmount = floatval($request->input('discount_amount', 0));
         $totalAmount = floatval($request->input('total_amount', ($subtotal + $shippingFee - $discountAmount)));
 
+        $rawMethod = strtolower(trim((string) $request->input('payment_method', 'khqr')));
+        if ($rawMethod === 'aba_pay') {
+            $rawMethod = 'khqr';
+        }
+        $paymentMethod = in_array($rawMethod, ['khqr', 'cod', 'b2b_credit', 'bank_transfer'], true)
+            ? $rawMethod
+            : 'khqr';
+
+        $paymentStatus = 'pending';
+        $orderStatus = 'pending';
+        $paidAt = null;
+        $paymentRef = null;
+
+        if ($paymentMethod === 'khqr') {
+            $sessionId = trim((string) ($request->input('payment_session_id') ?? $request->input('session_id') ?? ''));
+            if ($sessionId === '') {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'ការទូទាត់មិនទាន់ត្រូវបានផ្ទៀងផ្ទាត់ដោយធនាគារនៅឡើយទេ (KHQR payment session required).',
+                ], 422);
+            }
+
+            $verification = PaymentController::verifySession($sessionId);
+            if (empty($verification['paid'])) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'ការទូទាត់មិនទាន់ចូលធនាគារនៅឡើយទេ! សូមស្កេន KHQR និងរង់ចាំ Auto-Verify ជាមុនសិន។',
+                    'payment_status' => $verification['status'] ?? 'pending',
+                ], 422);
+            }
+
+            $paymentRef = !empty($verification['tranId'])
+                ? (string) $verification['tranId']
+                : ('BK-KHQR-' . $sessionId);
+            $paymentStatus = 'paid';
+            $orderStatus = 'confirmed';
+            $paidAt = now();
+
+            // Idempotency guard if SSE and polling trigger simultaneously for the same verified transaction
+            $existingOrder = DB::table('orders')->where('payment_reference', $paymentRef)->first();
+            if ($existingOrder) {
+                $existingItems = DB::table('order_items')->where('order_id', $existingOrder->id)->get();
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Order already verified and recorded!',
+                    'data' => [
+                        'id' => $existingOrder->id,
+                        'order_number' => $existingOrder->order_number,
+                        'tracking_number' => $existingOrder->tracking_number,
+                        'total_amount' => floatval($existingOrder->total_amount),
+                        'payment_status' => $existingOrder->payment_status,
+                        'order_status' => $existingOrder->status,
+                        'items_count' => $existingItems->count(),
+                        'items' => $existingItems,
+                        'courier_name' => $existingOrder->courier_name,
+                        'estimated_delivery' => now()->addDays(2)->format('M d, Y'),
+                    ],
+                ], 200);
+            }
+        }
+
         // Unique order number: MCC-2026-XXXXX
         $orderNumber = 'MCC-2026-' . rand(10000, 99999);
         $trackingNumber = 'APX-' . rand(100000, 999999);
-        $khqrRef = 'BK-KHQR-' . strtoupper(Str::random(8));
 
         DB::beginTransaction();
         try {
@@ -82,21 +142,21 @@ class OrderController extends Controller
                 'order_number' => $orderNumber,
                 'user_id' => $userId,
                 'order_type' => $request->input('order_type', 'b2c'),
-                'status' => 'confirmed',
+                'status' => $orderStatus,
                 'subtotal' => $subtotal,
                 'discount_amount' => $discountAmount,
                 'shipping_fee' => $shippingFee,
                 'tax_amount' => 0,
                 'total_amount' => $totalAmount,
                 'currency' => 'USD',
-                'payment_method' => $request->input('payment_method', 'khqr'),
-                'payment_status' => 'paid',
-                'payment_reference' => $khqrRef,
-                'paid_at' => now(),
+                'payment_method' => $paymentMethod,
+                'payment_status' => $paymentStatus,
+                'payment_reference' => $paymentRef,
+                'paid_at' => $paidAt,
                 'coupon_code' => $request->input('coupon_code'),
                 'courier_name' => 'Apex Express Motorsport Logistics',
                 'tracking_number' => $trackingNumber,
-                'shipped_at' => now(),
+                'shipped_at' => $paymentStatus === 'paid' ? now() : null,
                 'requires_installation' => $request->boolean('requires_installation', false),
                 'notes' => $request->input('notes', 'Priority Air-Freight fulfillment direct to customer in Cambodia.'),
                 'created_at' => now(),
@@ -152,14 +212,16 @@ class OrderController extends Controller
 
             return response()->json([
                 'status' => 'success',
-                'message' => 'Order placed and paid successfully via Bakong KHQR!',
+                'message' => $paymentMethod === 'khqr'
+                    ? 'Order placed and paid successfully via Bakong KHQR!'
+                    : 'Order placed successfully!',
                 'data' => [
                     'id' => $orderId,
                     'order_number' => $orderNumber,
                     'tracking_number' => $trackingNumber,
                     'total_amount' => $totalAmount,
-                    'payment_status' => 'paid',
-                    'order_status' => 'confirmed',
+                    'payment_status' => $paymentStatus,
+                    'order_status' => $orderStatus,
                     'items_count' => count($savedItems),
                     'items' => $savedItems,
                     'courier_name' => 'Apex Express Motorsport Logistics',
