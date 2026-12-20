@@ -155,7 +155,7 @@ onMounted(() => {
           </div>
           <div class="tot-row">
             <span>Air-Freight Delivery</span>
-            <strong>${{ Number(orderData.shipping_fee || 15).toLocaleString() }}</strong>
+            <strong>{{ Number(orderData.shipping_fee ?? 0) === 0 ? 'FREE ($0)' : `$${Number(orderData.shipping_fee).toLocaleString()}` }}</strong>
           </div>
           <div v-if="Number(orderData.discount_amount) > 0" class="tot-row text-green">
             <span>Promotional Discount</span>

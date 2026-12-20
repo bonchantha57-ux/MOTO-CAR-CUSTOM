@@ -67,7 +67,7 @@ class OrderController extends Controller
             }
         }
 
-        $shippingFee = floatval($request->input('shipping_fee', 15.00));
+        $shippingFee = floatval($request->input('shipping_fee', 0.00));
         $discountAmount = floatval($request->input('discount_amount', 0));
         $totalAmount = floatval($request->input('total_amount', ($subtotal + $shippingFee - $discountAmount)));
 

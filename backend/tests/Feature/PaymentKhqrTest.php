@@ -44,6 +44,30 @@ class PaymentKhqrTest extends TestCase
         });
     }
 
+    public function test_generate_khqr_preserves_sub_dollar_khr_amounts(): void
+    {
+        Http::fake([
+            'https://abapay-auto-payment-u830.onrender.com/api/v1/payments' => Http::response([
+                'sessionId' => 'sess-sub',
+                'qrDataUrl' => 'data:image/png;base64,iVBORw0KGgo=',
+                'eventsUrl' => 'https://abapay-auto-payment-u830.onrender.com/api/v1/payments/sess-sub/events?api_key=test',
+                'statusUrl' => 'https://abapay-auto-payment-u830.onrender.com/api/v1/payments/sess-sub',
+                'expireSeconds' => 180,
+                'currency' => 'KHR',
+                'amount' => '738',
+                'status' => 'pending',
+            ], 201),
+        ]);
+
+        $res = $this->postJson('/api/v1/payment/khqr/generate', [
+            'amount' => '0.18',
+            'order_id' => 'MCC-TEST-SUB',
+        ]);
+
+        $res->assertStatus(200)
+            ->assertJsonPath('amount', '738');
+    }
+
     public function test_check_khqr_status_hides_pending_tran_id_until_paid(): void
     {
         Http::fakeSequence()

@@ -467,7 +467,7 @@ const deleteOrder = async (order: any) => {
             </div>
             <div class="m-row">
               <span>Air-Freight Delivery:</span>
-              <strong>${{ Number(selectedOrder.shipping_fee || 15).toLocaleString() }}</strong>
+              <strong>${{ Number(selectedOrder.shipping_fee ?? 0).toLocaleString() }}</strong>
             </div>
             <div class="m-row m-total">
               <span>Total Paid via Bakong KHQR:</span>

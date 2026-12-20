@@ -60,9 +60,9 @@ const confirmPayment = async () => {
   isCheckingOut.value = true
   try {
     const subtotal = cartStore.subtotal || 180
-    const shippingFee = 15
-    const discount = promoApplied.value ? (subtotal * 0.1) : 0
-    const totalAmount = subtotal + shippingFee - discount
+    const shippingFee = 0
+    const discount = promoApplied.value ? Math.round(subtotal * 0.1 * 100) / 100 : 0
+    const totalAmount = Math.round(Math.max(0, subtotal + shippingFee - discount) * 100) / 100
 
     const payload = {
       user_id: authStore.user?.id,
@@ -283,7 +283,7 @@ const confirmPayment = async () => {
               <div class="price-line total-line">
                 <span>Total Amount</span>
                 <strong class="grand-total">
-                  ${{ (promoApplied ? cartStore.totalAmount - (cartStore.subtotal * 0.1) : cartStore.totalAmount).toLocaleString() }}
+                  ${{ (promoApplied ? Math.round((cartStore.totalAmount - (cartStore.subtotal * 0.1)) * 100) / 100 : cartStore.totalAmount).toLocaleString() }}
                 </strong>
               </div>
             </div>

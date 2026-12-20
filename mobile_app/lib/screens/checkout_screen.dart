@@ -146,7 +146,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     });
 
     final orderRef = 'MCC-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
-    final amountStr = cart.total.round().clamp(1, 999999).toString();
+    final amountStr = cart.total.clamp(0.03, 999999.0).toStringAsFixed(2);
 
     try {
       final res = await ApiService.generateKhqr(
@@ -286,7 +286,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   @override
   Widget build(BuildContext context) {
     final cart = context.watch<CartProvider>();
-    final khrAmount = (cart.total * 4100).round();
+    final khrAmount = cart.total <= 0 ? 0 : (cart.total * 4100).round().clamp(100, 999999999);
 
     return Scaffold(
       appBar: AppBar(

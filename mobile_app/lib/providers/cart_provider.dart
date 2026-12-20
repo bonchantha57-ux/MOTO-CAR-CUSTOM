@@ -10,7 +10,7 @@ class CartProvider extends ChangeNotifier {
   bool get isEmpty => _items.isEmpty;
 
   double get subtotal => _items.fold(0.0, (sum, item) => sum + item.lineTotal);
-  double get shippingFee => _items.isEmpty ? 0.0 : 15.0;
+  double get shippingFee => 0.0;
   double get total => subtotal + shippingFee;
 
   void addToCart(Product product, {int quantity = 1}) {

@@ -78,19 +78,20 @@ export const useCartStore = defineStore('cart', () => {
   })
 
   const subtotal = computed(() => {
-    return items.value.reduce((sum, item) => {
+    const raw = items.value.reduce((sum, item) => {
       const itemTotal = item.price * item.quantity
       const installTotal = (item.installation_selected && item.installation_fee) ? item.installation_fee : 0
       return sum + itemTotal + installTotal
     }, 0)
+    return Math.round(raw * 100) / 100
   })
 
   const shippingFee = computed(() => {
-    return items.value.length > 0 ? (subtotal.value > 500 ? 0 : 15) : 0
+    return 0
   })
 
   const totalAmount = computed(() => {
-    return subtotal.value + shippingFee.value
+    return Math.round((subtotal.value + shippingFee.value) * 100) / 100
   })
 
   function addItem(product: any, quantity: number = 1, isB2B: boolean = false, withInstallation: boolean = false): boolean {

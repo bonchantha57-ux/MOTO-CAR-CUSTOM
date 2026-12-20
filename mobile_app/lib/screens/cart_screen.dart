@@ -128,7 +128,10 @@ class CartScreen extends StatelessWidget {
                     children: [
                       _summaryRow('សរុបរង (Subtotal)', '\$${cart.subtotal.toStringAsFixed(2)}'),
                       const SizedBox(height: 6),
-                      _summaryRow('ថ្លៃដឹកជញ្ជូន', '\$${cart.shippingFee.toStringAsFixed(2)}'),
+                      _summaryRow(
+                        'ថ្លៃដឹកជញ្ជូន',
+                        cart.shippingFee == 0 ? 'FREE (\$0.00)' : '\$${cart.shippingFee.toStringAsFixed(2)}',
+                      ),
                       const Divider(height: 20, color: AppColors.border),
                       _summaryRow(
                         'សរុបត្រូវបង់',

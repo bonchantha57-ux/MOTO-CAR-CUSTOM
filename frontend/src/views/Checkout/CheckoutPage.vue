@@ -141,23 +141,25 @@ const formattedTimer = computed(() => {
 const couponCode = ref('MOTOCAR2026')
 const couponApplied = ref(true)
 const couponDiscount = computed(() => {
-  return couponApplied.value ? Math.round(subtotal.value * 0.08) : 0
+  return couponApplied.value ? Math.round(subtotal.value * 0.08 * 100) / 100 : 0
 })
 
 const subtotal = computed(() => {
-  return checkoutItems.value.reduce((sum, item) => sum + (item.price * item.quantity), 0)
+  const raw = checkoutItems.value.reduce((sum, item) => sum + (item.price * item.quantity), 0)
+  return Math.round(raw * 100) / 100
 })
 
 const shippingFee = computed(() => {
-  return subtotal.value > 500 ? 0 : 15
+  return 0
 })
 
 const grandTotal = computed(() => {
-  return Math.max(0, subtotal.value + shippingFee.value - couponDiscount.value)
+  return Math.round(Math.max(0, subtotal.value + shippingFee.value - couponDiscount.value) * 100) / 100
 })
 
 const grandTotalKhr = computed(() => {
-  return (grandTotal.value * 4100).toLocaleString()
+  if (grandTotal.value <= 0) return '0'
+  return Math.max(100, Math.round(grandTotal.value * 4100)).toLocaleString()
 })
 
 // Status & Feedback
@@ -207,7 +209,7 @@ const generateLiveKhqr = async () => {
   khqrTranId.value = ''
 
   const tempOrderId = `MCC-${Date.now().toString().slice(-6)}`
-  const amountVal = String(Math.max(1, Math.round(grandTotal.value)))
+  const amountVal = String(Math.max(0.03, Number(grandTotal.value.toFixed(2))))
 
   try {
     const res = await axios.post('/api/v1/payment/khqr/generate', {

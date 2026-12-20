@@ -303,7 +303,7 @@ const exportToExcel = () => {
             'Quantity': Number(item.quantity || 1),
             'Unit Price ($)': Number(item.unit_price || 0),
             'Line Total ($)': Number(item.total_price || (item.unit_price * item.quantity) || 0),
-            'Shipping Fee ($)': idx === 0 ? Number(order.shipping_fee || 15) : 0,
+            'Shipping Fee ($)': idx === 0 ? Number(order.shipping_fee ?? 0) : 0,
             'Discount ($)': idx === 0 ? Number(order.discount_amount || 0) : 0,
             'Order Total ($)': idx === 0 ? Number(order.total_amount || 0) : '',
             'Payment Method': (order.payment_method || 'Bakong KHQR').toUpperCase(),
@@ -327,7 +327,7 @@ const exportToExcel = () => {
           'Quantity': order.items_count || 1,
           'Unit Price ($)': Number(order.total_amount || 0),
           'Line Total ($)': Number(order.total_amount || 0),
-          'Shipping Fee ($)': Number(order.shipping_fee || 15),
+          'Shipping Fee ($)': Number(order.shipping_fee ?? 0),
           'Discount ($)': Number(order.discount_amount || 0),
           'Order Total ($)': Number(order.total_amount || 0),
           'Payment Method': (order.payment_method || 'Bakong KHQR').toUpperCase(),
@@ -441,7 +441,7 @@ const exportToCsv = () => {
         `"${(order.payment_method || 'Bakong KHQR').toUpperCase()}"`,
         `"${(order.payment_status || 'paid').toUpperCase()}"`,
         Number(order.subtotal || 0).toFixed(2),
-        Number(order.shipping_fee || 15).toFixed(2),
+        Number(order.shipping_fee ?? 0).toFixed(2),
         Number(order.discount_amount || 0).toFixed(2),
         Number(order.total_amount || 0).toFixed(2),
         `"${(order.status || 'confirmed').toUpperCase()}"`,
@@ -923,7 +923,7 @@ const resetFilters = () => {
             </div>
             <div class="m-row">
               <span>Express Delivery:</span>
-              <strong>${{ Number(selectedOrder.shipping_fee || 15).toLocaleString() }}</strong>
+              <strong>${{ Number(selectedOrder.shipping_fee ?? 0).toLocaleString() }}</strong>
             </div>
             <div v-if="Number(selectedOrder.discount_amount) > 0" class="m-row text-green">
               <span>Discount Applied:</span>
