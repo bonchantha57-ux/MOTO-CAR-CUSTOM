@@ -63,8 +63,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       }
     }
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted && _step == 1 && _countdownSeconds > 0 && !_isPaid) {
+      if (!mounted || _step != 1 || _isPaid) return;
+      if (_countdownSeconds > 1) {
         setState(() => _countdownSeconds--);
+      } else if (_countdownSeconds == 1) {
+        setState(() => _countdownSeconds = 0);
+        if (_paymentMethod == 'khqr' && !_loadingQr && !_submitting) {
+          _generateAbapayKhqr();
+        }
       }
     });
   }

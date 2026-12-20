@@ -114,22 +114,42 @@ const formatExpiry = (e: any) => {
   }
 }
 
-// KHQR Timer
+// KHQR Timer & Auto-Refresh on Expiry
 const timerSeconds = ref(180)
+const khqrAutoRefreshed = ref(false)
+let khqrExpiresAt = 0
 let khqrCountdownTimer: ReturnType<typeof setInterval> | null = null
-const startKhqrCountdown = (seconds = 180) => {
+
+const stopKhqrCountdown = () => {
   if (khqrCountdownTimer) {
     clearInterval(khqrCountdownTimer)
+    khqrCountdownTimer = null
   }
-  timerSeconds.value = Math.max(0, Math.round(seconds))
-  khqrCountdownTimer = setInterval(() => {
-    if (timerSeconds.value > 0) {
-      timerSeconds.value--
-    } else if (khqrCountdownTimer) {
-      clearInterval(khqrCountdownTimer)
-      khqrCountdownTimer = null
+}
+
+const handleKhqrExpiryCheck = () => {
+  if (!khqrExpiresAt) return
+  const remaining = Math.max(0, Math.ceil((khqrExpiresAt - Date.now()) / 1000))
+  timerSeconds.value = remaining
+  if (remaining <= 0) {
+    stopKhqrCountdown()
+    if (
+      (selectedPayment.value === 'khqr' || selectedPayment.value === 'aba_pay') &&
+      khqrStatus.value === 'pending' &&
+      !isSubmitting.value &&
+      isShippingValid.value
+    ) {
+      generateLiveKhqr(true)
     }
-  }, 1000)
+  }
+}
+
+const startKhqrCountdown = (seconds = 180) => {
+  stopKhqrCountdown()
+  const safeSeconds = Math.max(1, Math.round(seconds))
+  khqrExpiresAt = Date.now() + safeSeconds * 1000
+  timerSeconds.value = safeSeconds
+  khqrCountdownTimer = setInterval(handleKhqrExpiryCheck, 1000)
 }
 const formattedTimer = computed(() => {
   const m = Math.floor(timerSeconds.value / 60)
@@ -186,7 +206,8 @@ const isAwaitingBankVerify = computed(() => {
 const selectPaymentMethod = (method: 'khqr' | 'aba_pay' | 'card') => {
   selectedPayment.value = method
   validationError.value = ''
-  if ((method === 'khqr' || method === 'aba_pay') && !khqrDataUrl.value && khqrStatus.value !== 'loading' && isShippingValid.value) {
+  const needsFreshQr = !khqrDataUrl.value || (khqrStatus.value === 'pending' && khqrExpiresAt > 0 && Date.now() >= khqrExpiresAt)
+  if ((method === 'khqr' || method === 'aba_pay') && needsFreshQr && khqrStatus.value !== 'loading' && isShippingValid.value) {
     generateLiveKhqr()
   }
 }
@@ -210,13 +231,15 @@ const isShippingValid = computed(() => {
   return nameOk && phoneOk && addrOk
 })
 
-const generateLiveKhqr = async () => {
+const generateLiveKhqr = async (isAutoExpired = false) => {
   validationError.value = ''
   if (!isShippingValid.value) {
     validationError.value = 'សូមបំពេញឈ្មោះពេញ លេខទូរស័ព្ទ (យ៉ាងតិច ៨ ខ្ទង់) និងអាសយដ្ឋានដឹកជញ្ជូនជាមុនសិន មុននឹងបង្កើត KHQR បង់ប្រាក់'
     return
   }
   stopKhqrListeners()
+  stopKhqrCountdown()
+  khqrAutoRefreshed.value = false
   khqrStatus.value = 'loading'
   khqrError.value = ''
   khqrTranId.value = ''
@@ -235,6 +258,10 @@ const generateLiveKhqr = async () => {
       khqrAbaDeepLink.value = res.data.abaDeepLink || res.data.raw?.abaDeepLink || ''
       khqrSessionId.value = res.data.sessionId || ''
       khqrStatus.value = 'pending'
+      if (isAutoExpired) {
+        khqrAutoRefreshed.value = true
+        setTimeout(() => { khqrAutoRefreshed.value = false }, 5000)
+      }
       startKhqrCountdown(Number(res.data.expireSeconds || res.data.raw?.expireSeconds || 180))
 
       // 1. Real-time Server-Sent Events (SSE) listener
@@ -248,6 +275,7 @@ const generateLiveKhqr = async () => {
                 khqrStatus.value = 'paid'
                 khqrTranId.value = evt.tranId || ''
                 stopKhqrListeners()
+                stopKhqrCountdown()
                 if (form.value.fullName.trim() && form.value.phone.trim() && form.value.address.trim()) {
                   handleCompleteOrder()
                 }
@@ -262,6 +290,7 @@ const generateLiveKhqr = async () => {
         khqrPollInterval = setInterval(async () => {
           if (khqrStatus.value === 'paid') {
             stopKhqrListeners()
+            stopKhqrCountdown()
             return
           }
           try {
@@ -270,6 +299,7 @@ const generateLiveKhqr = async () => {
               khqrStatus.value = 'paid'
               khqrTranId.value = st.data.tranId || ''
               stopKhqrListeners()
+              stopKhqrCountdown()
               if (form.value.fullName.trim() && form.value.phone.trim() && form.value.address.trim()) {
                 handleCompleteOrder()
               }
@@ -278,10 +308,18 @@ const generateLiveKhqr = async () => {
         }, 4000)
       }
     } else {
+      khqrDataUrl.value = ''
+      khqrAbaDeepLink.value = ''
+      khqrSessionId.value = ''
+      khqrExpiresAt = 0
       khqrStatus.value = 'error'
       khqrError.value = res.data?.message || 'មិនអាចបង្កើត ABA KHQR បានទេ'
     }
   } catch (err: any) {
+    khqrDataUrl.value = ''
+    khqrAbaDeepLink.value = ''
+    khqrSessionId.value = ''
+    khqrExpiresAt = 0
     khqrStatus.value = 'error'
     khqrError.value = err?.response?.data?.message || 'កំពុងភ្ជាប់ទៅ ABA Payment Gateway មិនទាន់បាន សូមសាកល្បងម្តងទៀត'
   }
@@ -446,8 +484,15 @@ const handleCompleteOrder = async () => {
   }
 }
 
+const onVisibilitySync = () => {
+  if (document.visibilityState === 'visible') {
+    handleKhqrExpiryCheck()
+  }
+}
+
 onMounted(() => {
   cartStore.syncWithCatalog()
+  document.addEventListener('visibilitychange', onVisibilitySync)
   // Only auto-generate KHQR if shipping info is already filled in properly
   if (isShippingValid.value) {
     generateLiveKhqr()
@@ -455,11 +500,9 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  document.removeEventListener('visibilitychange', onVisibilitySync)
   stopKhqrListeners()
-  if (khqrCountdownTimer) {
-    clearInterval(khqrCountdownTimer)
-    khqrCountdownTimer = null
-  }
+  stopKhqrCountdown()
 })
 </script>
 
@@ -732,7 +775,7 @@ onUnmounted(() => {
                         <p style="font-size: 0.76rem; color: #94a3b8; margin-bottom: 14px;">
                           ឈ្មោះពេញ • លេខទូរស័ព្ទ • អាសយដ្ឋានដឹកជញ្ជូន
                         </p>
-                        <button type="button" class="btn-qr-action" @click="generateLiveKhqr" style="width: 100%; justify-content: center; background: #2563eb; color: #ffffff; border: none; padding: 10px 14px;">
+                        <button type="button" class="btn-qr-action" @click="generateLiveKhqr()" style="width: 100%; justify-content: center; background: #2563eb; color: #ffffff; border: none; padding: 10px 14px;">
                           <QrCode :size="15" />
                           <span>បញ្ជាក់ព័ត៌មាន & បង្ហាញ ABA KHQR</span>
                         </button>
@@ -745,7 +788,7 @@ onUnmounted(() => {
                         <div v-else-if="khqrStatus === 'error'" style="width: 220px; height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 12px; color: #b91c1c;">
                           <AlertCircle :size="28" />
                           <span style="font-size: 0.78rem; font-weight: 600;">{{ khqrError }}</span>
-                          <button type="button" class="btn-qr-action" @click="generateLiveKhqr" style="margin-top: 4px;">
+                          <button type="button" class="btn-qr-action" @click="generateLiveKhqr()" style="margin-top: 4px;">
                             សាកល្បងម្តងទៀត
                           </button>
                         </div>
@@ -755,6 +798,10 @@ onUnmounted(() => {
                           alt="ABA Bakong KHQR Code"
                           class="qr-real-image"
                         />
+                      </div>
+
+                      <div v-if="khqrAutoRefreshed && khqrStatus === 'pending'" style="margin-top: 8px; padding: 5px 12px; border-radius: 999px; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); color: #059669; font-weight: 700; font-size: 0.75rem;">
+                        ✨ QR មុនបានផុតកំណត់ — បានបង្កើត QR ថ្មីដោយស្វ័យប្រវត្តិរួចរាល់!
                       </div>
 
                       <div v-if="khqrStatus === 'paid'" style="margin-top: 10px; padding: 8px 14px; border-radius: 10px; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.45); color: #34d399; font-weight: 700; font-size: 0.85rem;">
@@ -770,7 +817,7 @@ onUnmounted(() => {
                     </div>
 
                     <div class="khqr-actions-row">
-                      <button type="button" class="btn-qr-action" @click="generateLiveKhqr">
+                      <button type="button" class="btn-qr-action" @click="generateLiveKhqr()">
                         <QrCode :size="14" />
                         <span>បង្កើត QR ថ្មី</span>
                       </button>
@@ -834,11 +881,22 @@ onUnmounted(() => {
                     <div class="aba-qr-preview-col">
                       <div class="aba-preview-card">
                         <div class="aba-preview-top">
-                          <span>ABA PayWay QR</span>
+                          <span>ABA PayWay QR ({{ formattedTimer }})</span>
                           <strong>${{ grandTotal.toLocaleString() }}</strong>
                         </div>
+                        <div v-if="khqrStatus === 'loading'" style="width: 150px; height: 150px; margin: 0 auto 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #334155;">
+                          <span class="btn-spinner" style="border-color: rgba(37,99,235,0.25); border-top-color: #2563eb; width: 24px; height: 24px;"></span>
+                          <span style="font-size: 0.72rem; font-weight: 700;">កំពុងបង្កើត QR ថ្មី...</span>
+                        </div>
+                        <div v-else-if="khqrStatus === 'error'" style="width: 150px; height: 150px; margin: 0 auto 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #b91c1c; font-size: 0.72rem; text-align: center;">
+                          <AlertCircle :size="22" />
+                          <span>{{ khqrError }}</span>
+                          <button type="button" class="btn-qr-action" @click="generateLiveKhqr()">
+                            សាកល្បងម្តងទៀត
+                          </button>
+                        </div>
                         <img
-                          v-if="khqrDataUrl"
+                          v-else-if="khqrDataUrl"
                           :src="khqrDataUrl"
                           alt="ABA PayWay QR"
                           class="aba-qr-img"
@@ -847,7 +905,7 @@ onUnmounted(() => {
                           v-else
                           type="button"
                           class="btn-qr-action"
-                          @click="generateLiveKhqr"
+                          @click="generateLiveKhqr()"
                         >
                           បង្ហាញ ABA KHQR
                         </button>
