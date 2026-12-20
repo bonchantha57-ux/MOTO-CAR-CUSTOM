@@ -36,8 +36,10 @@ return [
     ],
 
     'abapay' => [
-        'base_url' => env('ABAPAY_BASE_URL', 'https://abapay-auto-payment.onrender.com/api/v1'),
-        'api_key' => env('ABAPAY_API_KEY', 'apw_live_48bdac5addc5d543c23a45c3e3a468c79be9d649'),
+        'base_url' => env('ABAPAY_BASE_URL', 'https://abapay-auto-payment-u830.onrender.com/api/v1'),
+        'api_key' => env('ABAPAY_API_KEY', 'apw_live_4c0f31b83336868dfd1ffe5f351071e51f959b26'),
+        'currency' => strtoupper((string) env('ABAPAY_CURRENCY', 'KHR')),
+        'usd_to_khr_rate' => (int) env('ABAPAY_USD_TO_KHR_RATE', 4100),
     ],
 
 ];

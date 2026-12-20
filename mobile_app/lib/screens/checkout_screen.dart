@@ -48,7 +48,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Uint8List? _qrBytes;
   bool _isPaid = false;
   String? _tranId;
-  int _countdownSeconds = 895;
+  int _countdownSeconds = 180;
   Timer? _pollTimer;
   Timer? _countdownTimer;
 
@@ -142,7 +142,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       _qrError = null;
       _isPaid = false;
       _tranId = null;
-      _countdownSeconds = 895;
+      _countdownSeconds = 180;
     });
 
     final orderRef = 'MCC-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
@@ -160,11 +160,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         throw Exception(res['message']?.toString() ?? 'មិនអាចបង្កើត ABA KHQR បានទេ');
       }
 
+      final expireRaw = res['expireSeconds'] ?? (res['raw'] is Map ? (res['raw'] as Map)['expireSeconds'] : null);
+      final expireSec = int.tryParse(expireRaw?.toString() ?? '') ?? 180;
+
       if (!mounted) return;
       setState(() {
         _qrBytes = bytes;
         _sessionId = sid;
         _loadingQr = false;
+        _countdownSeconds = expireSec;
       });
 
       // Auto-verify payment every 4 seconds

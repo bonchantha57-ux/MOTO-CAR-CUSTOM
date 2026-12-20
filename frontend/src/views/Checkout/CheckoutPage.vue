@@ -114,7 +114,22 @@ const formatExpiry = (e: any) => {
 }
 
 // KHQR Timer
-const timerSeconds = ref(895) // 14:55
+const timerSeconds = ref(180)
+let khqrCountdownTimer: ReturnType<typeof setInterval> | null = null
+const startKhqrCountdown = (seconds = 180) => {
+  if (khqrCountdownTimer) {
+    clearInterval(khqrCountdownTimer)
+  }
+  timerSeconds.value = Math.max(0, Math.round(seconds))
+  khqrCountdownTimer = setInterval(() => {
+    if (timerSeconds.value > 0) {
+      timerSeconds.value--
+    } else if (khqrCountdownTimer) {
+      clearInterval(khqrCountdownTimer)
+      khqrCountdownTimer = null
+    }
+  }, 1000)
+}
 const formattedTimer = computed(() => {
   const m = Math.floor(timerSeconds.value / 60)
   const s = timerSeconds.value % 60
@@ -203,7 +218,7 @@ const generateLiveKhqr = async () => {
       khqrDataUrl.value = res.data.qrDataUrl
       khqrSessionId.value = res.data.sessionId || ''
       khqrStatus.value = 'pending'
-      timerSeconds.value = 895
+      startKhqrCountdown(Number(res.data.expireSeconds || res.data.raw?.expireSeconds || 180))
 
       // 1. Real-time Server-Sent Events (SSE) listener
       if (res.data.eventsUrl && typeof EventSource !== 'undefined') {
@@ -418,19 +433,14 @@ onMounted(() => {
   if (isShippingValid.value) {
     generateLiveKhqr()
   }
-
-  // Timer countdown
-  const timer = setInterval(() => {
-    if (timerSeconds.value > 0) {
-      timerSeconds.value--
-    } else {
-      clearInterval(timer)
-    }
-  }, 1000)
 })
 
 onUnmounted(() => {
   stopKhqrListeners()
+  if (khqrCountdownTimer) {
+    clearInterval(khqrCountdownTimer)
+    khqrCountdownTimer = null
+  }
 })
 </script>
 

@@ -9,36 +9,60 @@ use Illuminate\Support\Facades\Http;
 class PaymentController extends Controller
 {
     /**
+     * Resolve configured ABA PayWay Auto-Payment gateway settings.
+     */
+    private function abapayConfig(): array
+    {
+        return [
+            'base_url' => rtrim((string) config('services.abapay.base_url', 'https://abapay-auto-payment-u830.onrender.com/api/v1'), '/'),
+            'api_key' => (string) config('services.abapay.api_key', 'apw_live_4c0f31b83336868dfd1ffe5f351071e51f959b26'),
+            'currency' => strtoupper((string) config('services.abapay.currency', 'KHR')),
+            'rate' => max(1, (int) config('services.abapay.usd_to_khr_rate', 4100)),
+        ];
+    }
+
+    /**
      * Create a real ABA PayWay / Bakong KHQR payment session via abapay-auto-payment
      */
     public function generateKhqr(Request $request)
     {
-        $amount = $request->input('amount', '1');
-        $orderId = $request->input('order_id', 'MCC-' . time());
+        $cfg = $this->abapayConfig();
+        $rawAmount = floatval($request->input('amount', '1'));
+        $orderId = (string) $request->input('order_id', 'MCC-' . time());
+        $inputCurrency = strtoupper((string) $request->input('currency', 'USD'));
 
-        $baseUrl = rtrim(config('services.abapay.base_url', 'https://abapay-auto-payment.onrender.com/api/v1'), '/');
-        $apiKey = config('services.abapay.api_key', 'apw_live_48bdac5addc5d543c23a45c3e3a468c79be9d649');
+        // Store catalog & cart prices are in USD; convert to KHR when the PayWay link operates in KHR
+        if ($cfg['currency'] === 'KHR') {
+            $chargeAmount = $inputCurrency === 'KHR'
+                ? max(100, (int) round($rawAmount))
+                : max(100, (int) round($rawAmount * $cfg['rate']));
+            $amountString = (string) $chargeAmount;
+        } else {
+            $amountString = (string) max(1, round($rawAmount, 2));
+        }
 
         try {
             $response = Http::timeout(25)
                 ->withHeaders([
                     'Content-Type' => 'application/json',
                     'Accept' => 'application/json',
-                    'X-API-Key' => $apiKey,
+                    'X-API-Key' => $cfg['api_key'],
                 ])
-                ->post("{$baseUrl}/payments", [
-                    'amount' => (string) $amount,
-                    'order_id' => (string) $orderId,
+                ->post("{$cfg['base_url']}/payments", [
+                    'amount' => $amountString,
+                    'order_id' => $orderId,
                 ]);
 
             $payload = $response->json();
 
             if (!$response->successful() || !is_array($payload)) {
+                $errMessage = is_array($payload)
+                    ? ($payload['message'] ?? ($payload['error'] ?? 'Unable to generate ABA KHQR payment session.'))
+                    : 'Unable to generate ABA KHQR payment session.';
+
                 return response()->json([
                     'status' => 'error',
-                    'message' => is_array($payload) && isset($payload['message'])
-                        ? $payload['message']
-                        : 'Unable to generate ABA KHQR payment session.',
+                    'message' => $errMessage,
                     'http_status' => $response->status(),
                 ], 502);
             }
@@ -49,8 +73,14 @@ class PaymentController extends Controller
                 'qrDataUrl' => $payload['qrDataUrl'] ?? ($payload['qr_data_url'] ?? null),
                 'eventsUrl' => $payload['eventsUrl'] ?? ($payload['events_url'] ?? null),
                 'statusUrl' => $payload['statusUrl'] ?? ($payload['status_url'] ?? null),
-                'amount' => (string) $amount,
-                'order_id' => (string) $orderId,
+                'expireSeconds' => $payload['expireSeconds'] ?? null,
+                'remainingSeconds' => $payload['remainingSeconds'] ?? null,
+                'currency' => $payload['currency'] ?? $cfg['currency'],
+                'amount' => (string) ($payload['amount'] ?? $amountString),
+                'usd_amount' => (string) $rawAmount,
+                'order_id' => $orderId,
+                'linkUrl' => $payload['linkUrl'] ?? null,
+                'abaDeepLink' => $payload['abaDeepLink'] ?? null,
                 'raw' => $payload,
             ]);
         } catch (\Exception $e) {
@@ -66,16 +96,15 @@ class PaymentController extends Controller
      */
     public function checkKhqrStatus(string $sessionId)
     {
-        $baseUrl = rtrim(config('services.abapay.base_url', 'https://abapay-auto-payment.onrender.com/api/v1'), '/');
-        $apiKey = config('services.abapay.api_key', 'apw_live_48bdac5addc5d543c23a45c3e3a468c79be9d649');
+        $cfg = $this->abapayConfig();
 
         try {
             $response = Http::timeout(20)
                 ->withHeaders([
                     'Accept' => 'application/json',
-                    'X-API-Key' => $apiKey,
+                    'X-API-Key' => $cfg['api_key'],
                 ])
-                ->get("{$baseUrl}/payments/{$sessionId}");
+                ->get("{$cfg['base_url']}/payments/{$sessionId}");
 
             $payload = $response->json();
 
@@ -93,7 +122,7 @@ class PaymentController extends Controller
             return response()->json([
                 'status' => $paymentStatus,
                 'paid' => $isPaid,
-                'tranId' => $payload['tranId'] ?? ($payload['tran_id'] ?? null),
+                'tranId' => $isPaid ? ($payload['tranId'] ?? ($payload['tran_id'] ?? null)) : null,
                 'sessionId' => $sessionId,
                 'raw' => $payload,
             ]);

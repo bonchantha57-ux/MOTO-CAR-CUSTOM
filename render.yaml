@@ -45,3 +45,11 @@ services:
         sync: false
       - key: DB_PASSWORD
         sync: false
+      - key: ABAPAY_BASE_URL
+        value: https://abapay-auto-payment-u830.onrender.com/api/v1
+      - key: ABAPAY_API_KEY
+        sync: false
+      - key: ABAPAY_CURRENCY
+        value: KHR
+      - key: ABAPAY_USD_TO_KHR_RATE
+        value: "4100"
