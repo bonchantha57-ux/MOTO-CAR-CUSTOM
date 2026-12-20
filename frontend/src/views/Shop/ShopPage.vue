@@ -22,6 +22,7 @@ import {
 } from 'lucide-vue-next'
 
 import { defaultCategories, defaultBrands, defaultProducts } from '@/data/initialData'
+import { formatImageUrl, handleProductImageError, DEFAULT_PRODUCT_THUMB } from '@/utils/image'
 
 const route = useRoute()
 const router = useRouter()
@@ -427,7 +428,12 @@ const addToCart = (product: any, e: Event) => {
             >
               <!-- Image Holder -->
               <div class="card-image-box">
-                <img :src="prod.thumbnail" :alt="prod.name" class="card-image" />
+                <img
+                  :src="formatImageUrl(prod.thumbnail, DEFAULT_PRODUCT_THUMB)"
+                  :alt="prod.name"
+                  class="card-image"
+                  @error="handleProductImageError($event)"
+                />
                 <span class="brand-floating-tag">{{ prod.brand_name || 'Genuine' }}</span>
 
                 <!-- Promotion Badges (Viral, New, Sale) -->

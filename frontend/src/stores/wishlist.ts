@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import axios from 'axios'
+import { formatImageUrl, DEFAULT_PRODUCT_THUMB } from '@/utils/image'
 
 export interface WishlistItem {
   id: number
@@ -22,7 +23,13 @@ export interface WishlistItem {
 
 export const useWishlistStore = defineStore('wishlist', () => {
   const savedWishlist = localStorage.getItem('motocar_wishlist')
-  const items = ref<WishlistItem[]>(savedWishlist ? JSON.parse(savedWishlist) : [])
+  const parsedWishlist: WishlistItem[] = savedWishlist
+    ? (JSON.parse(savedWishlist) as WishlistItem[]).map((item) => ({
+        ...item,
+        thumbnail: formatImageUrl(item.thumbnail, DEFAULT_PRODUCT_THUMB),
+      }))
+    : []
+  const items = ref<WishlistItem[]>(parsedWishlist)
   const isLoading = ref(false)
 
   const persistWishlist = () => {
@@ -51,7 +58,7 @@ export const useWishlistStore = defineStore('wishlist', () => {
         slug: product.slug || `product-${numId}`,
         name: product.name || 'Performance Part',
         sku: product.sku || '',
-        thumbnail: product.thumbnail || product.image || 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=600&q=80',
+        thumbnail: formatImageUrl(product.thumbnail || product.image, DEFAULT_PRODUCT_THUMB),
         b2c_price: Number(product.b2c_price || product.price_b2c || 0),
         compare_at_price: product.compare_at_price ? Number(product.compare_at_price) : null,
         b2b_price: product.b2b_price ? Number(product.b2b_price) : null,

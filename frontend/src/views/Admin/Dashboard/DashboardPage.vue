@@ -21,6 +21,7 @@ import {
 import { subscribeToOrderEvents } from '@/utils/orderRealtime'
 import { useLanguageStore } from '@/stores/language'
 import { defaultProducts } from '@/data/initialData'
+import { formatImageUrl, handleProductImageError, DEFAULT_PRODUCT_THUMB } from '@/utils/image'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -285,7 +286,12 @@ onUnmounted(() => {
                 <tr v-for="p in recentProducts" :key="p.id">
                   <td>
                     <div class="prod-cell">
-                      <img :src="p.thumbnail" class="prod-thumb" />
+                      <img
+                        :src="formatImageUrl(p.thumbnail, DEFAULT_PRODUCT_THUMB)"
+                        class="prod-thumb"
+                        :alt="p.name"
+                        @error="handleProductImageError($event)"
+                      />
                       <div>
                         <strong class="prod-name">{{ p.name }}</strong>
                         <small class="prod-sku">{{ p.sku }}</small>

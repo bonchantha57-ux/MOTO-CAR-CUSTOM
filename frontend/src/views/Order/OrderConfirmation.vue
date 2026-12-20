@@ -17,7 +17,7 @@ import {
   FileText,
   Printer
 } from 'lucide-vue-next'
-import { formatImageUrl, DEFAULT_PRODUCT_THUMB } from '@/utils/image'
+import { formatImageUrl, handleProductImageError, DEFAULT_PRODUCT_THUMB } from '@/utils/image'
 import { broadcastOrderCreated } from '@/utils/orderRealtime'
 import InvoiceModal from '@/components/InvoiceModal.vue'
 
@@ -130,7 +130,8 @@ onMounted(() => {
             <img 
               :src="formatImageUrl(item.product_image, DEFAULT_PRODUCT_THUMB)" 
               class="item-img" 
-              :alt="item.product_name" 
+              :alt="item.product_name"
+              @error="handleProductImageError($event)"
             />
             <div class="item-info">
               <strong class="item-name">{{ item.product_name }}</strong>

@@ -5,6 +5,7 @@ import axios from 'axios'
 import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'
 import { useWishlistStore } from '@/stores/wishlist'
+import { formatImageUrl, handleProductImageError, DEFAULT_PRODUCT_THUMB } from '@/utils/image'
 import {
   ShieldCheck,
   Truck,
@@ -74,7 +75,7 @@ const fetchProductData = async () => {
     const res = await axios.get(`/api/v1/products/${slug}`)
     if (res.data && res.data.product) {
       product.value = res.data.product
-      activeImage.value = product.value.thumbnail || 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80'
+      activeImage.value = formatImageUrl(product.value.thumbnail, DEFAULT_PRODUCT_THUMB)
       galleryImages.value = res.data.images || []
       try {
         sessionStorage.setItem(`mcc_detail_${slug}`, JSON.stringify(res.data))
@@ -204,7 +205,12 @@ const handleBuyNow = () => {
         <!-- Left Column: Gallery & Images -->
         <div class="gallery-col">
           <div class="main-preview-card glass-panel">
-            <img :src="activeImage" :alt="product.name" class="main-preview-img" />
+            <img
+              :src="formatImageUrl(activeImage, DEFAULT_PRODUCT_THUMB)"
+              :alt="product.name"
+              class="main-preview-img"
+              @error="handleProductImageError($event)"
+            />
             
             <div class="floating-badges">
               <span class="badge-genuine">
@@ -236,19 +242,27 @@ const handleBuyNow = () => {
           <div class="thumbnails-strip" v-if="galleryImages.length > 0 || product.thumbnail">
             <button 
               class="thumb-btn" 
-              :class="{ active: activeImage === product.thumbnail }"
-              @click="activeImage = product.thumbnail"
+              :class="{ active: activeImage === formatImageUrl(product.thumbnail, DEFAULT_PRODUCT_THUMB) || activeImage === product.thumbnail }"
+              @click="activeImage = formatImageUrl(product.thumbnail, DEFAULT_PRODUCT_THUMB)"
             >
-              <img :src="product.thumbnail" :alt="product.name" />
+              <img
+                :src="formatImageUrl(product.thumbnail, DEFAULT_PRODUCT_THUMB)"
+                :alt="product.name"
+                @error="handleProductImageError($event)"
+              />
             </button>
             <button 
               v-for="img in galleryImages" 
               :key="img.id"
               class="thumb-btn"
-              :class="{ active: activeImage === img.image_url }"
-              @click="activeImage = img.image_url"
+              :class="{ active: activeImage === formatImageUrl(img.image_url || img.url, DEFAULT_PRODUCT_THUMB) || activeImage === (img.image_url || img.url) }"
+              @click="activeImage = formatImageUrl(img.image_url || img.url, DEFAULT_PRODUCT_THUMB)"
             >
-              <img :src="img.image_url" :alt="product.name" />
+              <img
+                :src="formatImageUrl(img.image_url || img.url, DEFAULT_PRODUCT_THUMB)"
+                :alt="product.name"
+                @error="handleProductImageError($event)"
+              />
             </button>
           </div>
 
@@ -527,7 +541,11 @@ const handleBuyNow = () => {
             @click="router.push(`/product/${rel.slug}`)"
           >
             <div class="rel-img-box">
-              <img :src="rel.thumbnail" :alt="rel.name" />
+              <img
+                :src="formatImageUrl(rel.thumbnail, DEFAULT_PRODUCT_THUMB)"
+                :alt="rel.name"
+                @error="handleProductImageError($event)"
+              />
               <span class="rel-brand">{{ rel.brand_name }}</span>
             </div>
             <div class="rel-content">

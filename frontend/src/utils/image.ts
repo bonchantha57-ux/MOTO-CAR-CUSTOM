@@ -1,6 +1,7 @@
 /**
  * Image URL normalization and fallback helpers for MotoCar Custom
  */
+import { API_ORIGIN } from '@/services/api'
 
 export const DEFAULT_AVATAR = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&h=200&q=80'
 export const DEFAULT_USER_AVATAR = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&h=200&q=80'
@@ -18,16 +19,21 @@ export function formatImageUrl(url?: string | null, fallback = DEFAULT_AVATAR): 
     return trimmed
   }
 
-  // Convert hardcoded backend storage URLs to relative so Vite proxy / same-origin works seamlessly
+  // Convert local dev :8000/storage/... URLs to active Render storage origin
   if (trimmed.includes(':8000/storage/')) {
-    return '/storage/' + trimmed.split(':8000/storage/')[1]
+    return `${API_ORIGIN}/storage/` + trimmed.split(':8000/storage/')[1]
   }
 
-  // Upgrade http:// Render API URLs and migrate suspended Render host URLs to the active HTTPS Render service
-  if (/^https?:\/\/motocar-custom-api\.onrender\.com\//i.test(trimmed)) {
-    return trimmed.replace(/^https?:\/\/motocar-custom-api\.onrender\.com\//i, 'https://motocar-custom-api-jmzn.onrender.com/')
+  // Resolve relative /storage/... paths directly against the active backend origin
+  if (trimmed.startsWith('/storage/')) {
+    return `${API_ORIGIN}${trimmed}`
   }
-  if (trimmed.startsWith('http://motocar-custom-api-jmzn.onrender.com/')) {
+
+  // Migrate suspended old Render host URLs and upgrade http:// to https://
+  if (/^https?:\/\/motocar-custom-api\.onrender\.com\//i.test(trimmed)) {
+    return trimmed.replace(/^https?:\/\/motocar-custom-api\.onrender\.com\//i, `${API_ORIGIN}/`)
+  }
+  if (/^http:\/\/motocar-custom-api-jmzn\.onrender\.com\//i.test(trimmed)) {
     return 'https://' + trimmed.slice('http://'.length)
   }
 
@@ -36,14 +42,14 @@ export function formatImageUrl(url?: string | null, fallback = DEFAULT_AVATAR): 
 
 export function handleAvatarError(event: Event, fallback = DEFAULT_AVATAR) {
   const target = event.target as HTMLImageElement | null
-  if (target && target.src !== fallback) {
-    target.src = fallback
-  }
+  if (!target || target.dataset.fallbackApplied === '1') return
+  target.dataset.fallbackApplied = '1'
+  target.src = fallback
 }
 
 export function handleProductImageError(event: Event, fallback = DEFAULT_PRODUCT_THUMB) {
   const target = event.target as HTMLImageElement | null
-  if (target && target.src !== fallback) {
-    target.src = fallback
-  }
+  if (!target || target.dataset.fallbackApplied === '1') return
+  target.dataset.fallbackApplied = '1'
+  target.src = fallback
 }

@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useWishlistStore } from '@/stores/wishlist'
 import { useCartStore } from '@/stores/cart'
 import { useLanguageStore } from '@/stores/language'
+import { formatImageUrl, handleProductImageError, DEFAULT_PRODUCT_THUMB } from '@/utils/image'
 import axios from 'axios'
 import {
   Flame,
@@ -384,7 +385,12 @@ const applyFitmentSearch = () => {
 
             <!-- Product Image -->
             <router-link :to="`/product/${product.slug}`" class="product-thumb-wrap">
-              <img :src="product.thumbnail || product.image" :alt="product.name || product.title" class="product-thumb-img" />
+              <img
+                :src="formatImageUrl(product.thumbnail || product.image, DEFAULT_PRODUCT_THUMB)"
+                :alt="product.name || product.title"
+                class="product-thumb-img"
+                @error="handleProductImageError($event)"
+              />
               <div class="fitment-chip">
                 <CheckCircle2 :size="13" class="text-green" />
                 <span>{{ langStore.t.fitmentCertified }}</span>

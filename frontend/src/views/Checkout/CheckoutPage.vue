@@ -6,6 +6,7 @@ import { useCartStore } from '@/stores/cart'
 import { useLanguageStore } from '@/stores/language'
 import { defaultProducts } from '@/data/initialData'
 import { broadcastOrderCreated } from '@/utils/orderRealtime'
+import { formatImageUrl, handleProductImageError, DEFAULT_PRODUCT_THUMB } from '@/utils/image'
 import axios from 'axios'
 import {
   ShieldCheck,
@@ -429,6 +430,7 @@ const handleCompleteOrder = async () => {
 }
 
 onMounted(() => {
+  cartStore.syncWithCatalog()
   // Only auto-generate KHQR if shipping info is already filled in properly
   if (isShippingValid.value) {
     generateLiveKhqr()
@@ -938,7 +940,12 @@ onUnmounted(() => {
             <div class="summary-items-list">
               <div v-for="item in checkoutItems" :key="item.id" class="summary-item-row">
                 <div class="item-thumb-box">
-                  <img :src="item.thumbnail" :alt="item.name" class="item-thumb" />
+                  <img
+                    :src="formatImageUrl(item.thumbnail, DEFAULT_PRODUCT_THUMB)"
+                    :alt="item.name"
+                    class="item-thumb"
+                    @error="handleProductImageError($event)"
+                  />
                   <span class="item-qty-badge">{{ item.quantity }}</span>
                 </div>
                 <div class="item-info-col">

@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useWishlistStore } from '@/stores/wishlist'
 import { useCartStore } from '@/stores/cart'
 import { useAuthStore } from '@/stores/auth'
+import { formatImageUrl, handleProductImageError, DEFAULT_PRODUCT_THUMB } from '@/utils/image'
 import {
   Heart,
   ShoppingBag,
@@ -102,7 +103,12 @@ const viewProduct = (slug: string) => {
         >
           <!-- Image Box -->
           <div class="item-img-box">
-            <img :src="item.thumbnail" :alt="item.name" class="item-img" />
+            <img
+              :src="formatImageUrl(item.thumbnail, DEFAULT_PRODUCT_THUMB)"
+              :alt="item.name"
+              class="item-img"
+              @error="handleProductImageError($event)"
+            />
             
             <!-- Badges -->
             <span v-if="item.badge" class="badge-pill" :class="`badge-${item.badge.toLowerCase().replace(/[^a-z0-9]/g, '-')}`">

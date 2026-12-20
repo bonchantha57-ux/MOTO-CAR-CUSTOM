@@ -25,7 +25,7 @@ import {
   ShoppingBag,
   FileText
 } from 'lucide-vue-next'
-import { formatImageUrl, DEFAULT_PRODUCT_THUMB } from '@/utils/image'
+import { formatImageUrl, handleProductImageError, DEFAULT_PRODUCT_THUMB } from '@/utils/image'
 import { subscribeToOrderEvents } from '@/utils/orderRealtime'
 import InvoiceModal from '@/components/InvoiceModal.vue'
 
@@ -355,7 +355,8 @@ watch(() => route.params.orderNumber, (newCode) => {
                 <img 
                   :src="formatImageUrl(item.product_image, DEFAULT_PRODUCT_THUMB)" 
                   class="item-thumb" 
-                  :alt="item.product_name" 
+                  :alt="item.product_name"
+                  @error="handleProductImageError($event)"
                 />
                 <div class="item-details">
                   <strong class="item-title">{{ item.product_name }}</strong>

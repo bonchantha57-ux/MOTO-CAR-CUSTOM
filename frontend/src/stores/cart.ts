@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
+import axios from 'axios'
 import { useAuthStore } from './auth'
+import { formatImageUrl, DEFAULT_PRODUCT_THUMB } from '@/utils/image'
 
 export interface CartItem {
   id: number
@@ -36,7 +38,12 @@ export const useCartStore = defineStore('cart', () => {
       try {
         const parsed = JSON.parse(savedCart)
         if (Array.isArray(parsed)) {
-          return parsed.filter(item => item.sku !== 'MCC-EXH-001' && item.name !== 'Akrapovič Evolution Titanium Full Exhaust System')
+          return parsed
+            .filter(item => item.sku !== 'MCC-EXH-001' && item.name !== 'Akrapovič Evolution Titanium Full Exhaust System')
+            .map(item => ({
+              ...item,
+              thumbnail: formatImageUrl(item.thumbnail, DEFAULT_PRODUCT_THUMB),
+            }))
         }
       } catch {
         return []
@@ -95,9 +102,12 @@ export const useCartStore = defineStore('cart', () => {
     const existingIndex = items.value.findIndex(item => item.id === product.id)
     const appliedPrice = isB2B && product.b2b_price ? Number(product.b2b_price) : Number(product.b2c_price)
 
+    const normalizedThumb = formatImageUrl(product.thumbnail || product.image, DEFAULT_PRODUCT_THUMB)
+
     if (existingIndex > -1) {
       items.value[existingIndex].quantity += quantity
       items.value[existingIndex].price = appliedPrice
+      items.value[existingIndex].thumbnail = normalizedThumb
       if (withInstallation) {
         items.value[existingIndex].installation_selected = true
         items.value[existingIndex].installation_fee = 25
@@ -108,7 +118,7 @@ export const useCartStore = defineStore('cart', () => {
         slug: product.slug,
         name: product.name,
         sku: product.sku || `MCC-${product.id}`,
-        thumbnail: product.thumbnail || 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=600&q=80',
+        thumbnail: normalizedThumb,
         price: appliedPrice,
         b2c_price: Number(product.b2c_price),
         b2b_price: product.b2b_price ? Number(product.b2b_price) : null,
@@ -153,6 +163,55 @@ export const useCartStore = defineStore('cart', () => {
     }
   }
 
+  async function syncWithCatalog() {
+    if (!authStore.isAuthenticated || items.value.length === 0) return
+    try {
+      const res = await axios.get('/api/v1/products', { params: { per_page: 100, _t: Date.now() } })
+      const catalog: any[] = res.data?.data || []
+      if (catalog.length === 0) return
+
+      let changed = false
+      const isB2B = authStore.isB2B
+      items.value = items.value.map((item) => {
+        const match = catalog.find((p) => Number(p.id) === Number(item.id) || (item.sku && p.sku === item.sku))
+        const nextThumb = match
+          ? formatImageUrl(match.thumbnail, DEFAULT_PRODUCT_THUMB)
+          : formatImageUrl(item.thumbnail, DEFAULT_PRODUCT_THUMB)
+        if (!match) {
+          if (nextThumb !== item.thumbnail) {
+            changed = true
+            return { ...item, thumbnail: nextThumb }
+          }
+          return item
+        }
+        const nextB2c = Number(match.b2c_price)
+        const nextB2b = match.b2b_price ? Number(match.b2b_price) : null
+        const nextPrice = isB2B && nextB2b ? nextB2b : nextB2c
+        if (
+          nextThumb !== item.thumbnail ||
+          match.name !== item.name ||
+          match.slug !== item.slug ||
+          nextPrice !== item.price
+        ) {
+          changed = true
+          return {
+            ...item,
+            name: match.name,
+            slug: match.slug,
+            thumbnail: nextThumb,
+            price: nextPrice,
+            b2c_price: nextB2c,
+            b2b_price: nextB2b,
+          }
+        }
+        return item
+      })
+      if (changed) {
+        persistCart()
+      }
+    } catch {}
+  }
+
   return {
     items,
     totalItems,
@@ -163,6 +222,7 @@ export const useCartStore = defineStore('cart', () => {
     updateQuantity,
     removeItem,
     clearCart,
-    toggleInstallation
+    toggleInstallation,
+    syncWithCatalog,
   }
 })

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCartStore } from '@/stores/cart'
 import { useAuthStore } from '@/stores/auth'
 import { useLanguageStore } from '@/stores/language'
+import { formatImageUrl, handleProductImageError, DEFAULT_PRODUCT_THUMB } from '@/utils/image'
 import axios from 'axios'
 import {
   ShoppingBag,
@@ -33,6 +34,10 @@ const promoError = ref('')
 const isCheckingOut = ref(false)
 const showKhqrModal = ref(false)
 const checkoutError = ref('')
+
+onMounted(() => {
+  cartStore.syncWithCatalog()
+})
 
 const applyPromo = () => {
   if (promoCode.value.toUpperCase() === 'MOTOCAR2026') {
@@ -173,7 +178,11 @@ const confirmPayment = async () => {
                 <!-- Image & Title -->
                 <div class="item-main-info">
                   <div class="item-thumb-box">
-                    <img :src="item.thumbnail" :alt="item.name" />
+                    <img
+                      :src="formatImageUrl(item.thumbnail, DEFAULT_PRODUCT_THUMB)"
+                      :alt="item.name"
+                      @error="handleProductImageError($event)"
+                    />
                   </div>
                   <div class="item-text-info">
                     <span class="item-brand">{{ item.brand_name || 'Genuine' }}</span>
