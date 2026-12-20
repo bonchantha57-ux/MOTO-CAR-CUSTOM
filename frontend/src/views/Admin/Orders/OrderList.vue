@@ -29,6 +29,7 @@ import {
   subscribeToOrderEvents 
 } from '@/utils/orderRealtime'
 import { useLanguageStore } from '@/stores/language'
+import DeleteConfirmModal from '@/components/DeleteConfirmModal.vue'
 
 const langStore = useLanguageStore()
 const orders = ref<any[]>([])
@@ -202,19 +203,27 @@ const filteredOrders = () => {
 }
 
 const isDeleting = ref(false)
+const orderToDelete = ref<any>(null)
+const deleteError = ref('')
 
-const deleteOrder = async (order: any) => {
+const deleteOrder = (order: any) => {
   if (!order || !order.id) return
-  const confirmText = `Are you sure you want to permanently delete Order #${order.order_number}?\nThis will remove the order and all items from the database.`
-  if (!confirm(confirmText)) return
+  orderToDelete.value = order
+}
+
+const confirmDeleteOrder = async () => {
+  const order = orderToDelete.value
+  if (!order || !order.id || isDeleting.value) return
 
   isDeleting.value = true
+  deleteError.value = ''
   const orderNum = order.order_number
   const orderId = order.id
   try {
     const res = await axios.delete(`/api/v1/admin/orders/${orderId}`)
     updateSuccess.value = res.data?.message || `Order ${orderNum} deleted permanently!`
     orders.value = orders.value.filter(o => o.id !== orderId)
+    orderToDelete.value = null
     if (selectedOrder.value?.id === orderId) {
       isModalOpen.value = false
       selectedOrder.value = null
@@ -225,7 +234,9 @@ const deleteOrder = async (order: any) => {
 
     setTimeout(() => { updateSuccess.value = '' }, 4000)
   } catch (err: any) {
-    alert(err.response?.data?.message || 'Failed to delete order.')
+    deleteError.value = err.response?.data?.message || 'Failed to delete order.'
+    orderToDelete.value = null
+    setTimeout(() => { deleteError.value = '' }, 5000)
   } finally {
     isDeleting.value = false
   }
@@ -285,6 +296,9 @@ const deleteOrder = async (order: any) => {
       <div v-if="updateSuccess" class="alert-success-banner">
         <CheckCircle2 :size="16" />
         <span>{{ updateSuccess }}</span>
+      </div>
+      <div v-if="deleteError" class="alert-error-banner">
+        <span>{{ deleteError }}</span>
       </div>
 
       <!-- Filter / Search Box -->
@@ -493,6 +507,15 @@ const deleteOrder = async (order: any) => {
 
       </div>
     </div>
+
+    <DeleteConfirmModal
+      :open="!!orderToDelete"
+      :item-name="orderToDelete ? `Order #${orderToDelete.order_number}` : ''"
+      :item-meta="orderToDelete ? `${orderToDelete.customer_name || 'Customer'} • $${Number(orderToDelete.total_amount || 0).toLocaleString()} USD` : ''"
+      :loading="isDeleting"
+      @confirm="confirmDeleteOrder"
+      @cancel="!isDeleting && (orderToDelete = null)"
+    />
   </div>
 </template>
 
@@ -723,6 +746,19 @@ const deleteOrder = async (order: any) => {
   background: rgba(34, 197, 94, 0.15);
   border: 1px solid rgba(34, 197, 94, 0.3);
   color: #4ade80;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+
+.alert-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #f87171;
   padding: 0.75rem 1rem;
   border-radius: 8px;
   font-size: 0.85rem;

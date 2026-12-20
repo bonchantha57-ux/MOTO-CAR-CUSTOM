@@ -16,6 +16,7 @@ import {
   X,
   Tag
 } from 'lucide-vue-next'
+import DeleteConfirmModal from '@/components/DeleteConfirmModal.vue'
 
 const router = useRouter()
 
@@ -74,16 +75,28 @@ const setActiveVehicle = async (id: number) => {
   }
 }
 
-const removeVehicle = async (id: number) => {
-  if (confirm('Are you sure you want to remove this vehicle from your garage?')) {
-    try {
-      await axios.delete(`/api/v1/account/vehicles/${id}`)
-      await fetchVehicles()
-      successMessage.value = 'Vehicle removed successfully.'
-      setTimeout(() => { successMessage.value = '' }, 3000)
-    } catch (err: any) {
-      errorMessage.value = 'Failed to delete vehicle.'
-    }
+const vehicleToDelete = ref<Vehicle | null>(null)
+const isDeletingVehicle = ref(false)
+
+const removeVehicle = (v: Vehicle) => {
+  vehicleToDelete.value = v
+}
+
+const confirmRemoveVehicle = async () => {
+  const v = vehicleToDelete.value
+  if (!v || isDeletingVehicle.value) return
+  isDeletingVehicle.value = true
+  try {
+    await axios.delete(`/api/v1/account/vehicles/${v.id}`)
+    vehicleToDelete.value = null
+    await fetchVehicles()
+    successMessage.value = 'Vehicle removed successfully.'
+    setTimeout(() => { successMessage.value = '' }, 3000)
+  } catch (err: any) {
+    errorMessage.value = 'Failed to delete vehicle.'
+    vehicleToDelete.value = null
+  } finally {
+    isDeletingVehicle.value = false
   }
 }
 
@@ -326,7 +339,7 @@ const shopForVehicle = (v: Vehicle) => {
             <button 
               class="btn-icon-delete" 
               title="Remove Vehicle"
-              @click="removeVehicle(v.id)"
+              @click="removeVehicle(v)"
             >
               <Trash2 :size="15" />
             </button>
@@ -334,6 +347,15 @@ const shopForVehicle = (v: Vehicle) => {
         </div>
       </div>
     </div>
+
+    <DeleteConfirmModal
+      :open="!!vehicleToDelete"
+      :item-name="vehicleToDelete ? `${vehicleToDelete.year} ${vehicleToDelete.make} ${vehicleToDelete.model}` : ''"
+      :item-meta="vehicleToDelete?.plate || vehicleToDelete?.trim || ''"
+      :loading="isDeletingVehicle"
+      @confirm="confirmRemoveVehicle"
+      @cancel="!isDeletingVehicle && (vehicleToDelete = null)"
+    />
   </div>
 </template>
 

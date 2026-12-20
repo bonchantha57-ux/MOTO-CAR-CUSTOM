@@ -23,6 +23,7 @@ import {
 } from 'lucide-vue-next'
 import { formatImageUrl, handleAvatarError, DEFAULT_USER_AVATAR } from '@/utils/image'
 import { useLanguageStore } from '@/stores/language'
+import DeleteConfirmModal from '@/components/DeleteConfirmModal.vue'
 
 const langStore = useLanguageStore()
 const users = ref<any[]>([])
@@ -162,7 +163,7 @@ const handleEditAvatarUpload = async (e: Event) => {
       editForm.value.avatar = formatImageUrl(res.data.url)
     }
   } catch (err: any) {
-    alert(err.response?.data?.message || 'Failed to upload photo.')
+    errorMessage.value = err.response?.data?.message || 'Failed to upload photo.'
   } finally {
     isUploadingEditAvatar.value = false
     if (editAvatarFileRef.value) editAvatarFileRef.value.value = ''
@@ -192,7 +193,7 @@ const handleCreateAvatarUpload = async (e: Event) => {
       createForm.value.avatar = formatImageUrl(res.data.url)
     }
   } catch (err: any) {
-    alert(err.response?.data?.message || 'Failed to upload photo.')
+    errorMessage.value = err.response?.data?.message || 'Failed to upload photo.'
   } finally {
     isUploadingCreateAvatar.value = false
     if (createAvatarFileRef.value) createAvatarFileRef.value.value = ''
@@ -233,17 +234,30 @@ const handleCreateUser = async () => {
   }
 }
 
+const userToDelete = ref<any>(null)
+const isDeletingUser = ref(false)
+
 // Handle Delete User
-const handleDeleteUser = async (user: any) => {
-  if (confirm(`Are you sure you want to permanently delete user "${user.name}" (${user.email}) from the database?`)) {
-    try {
-      const res = await axios.delete(`/api/v1/admin/users/${user.id}`)
-      successMessage.value = res.data.message || 'User deleted successfully.'
-      fetchUsers()
-      setTimeout(() => { successMessage.value = '' }, 4000)
-    } catch (err: any) {
-      errorMessage.value = err.response?.data?.message || 'Failed to delete user.'
-    }
+const handleDeleteUser = (user: any) => {
+  userToDelete.value = user
+}
+
+const confirmDeleteUser = async () => {
+  const user = userToDelete.value
+  if (!user || isDeletingUser.value) return
+  isDeletingUser.value = true
+  errorMessage.value = ''
+  try {
+    const res = await axios.delete(`/api/v1/admin/users/${user.id}`)
+    successMessage.value = res.data.message || 'User deleted successfully.'
+    userToDelete.value = null
+    fetchUsers()
+    setTimeout(() => { successMessage.value = '' }, 4000)
+  } catch (err: any) {
+    errorMessage.value = err.response?.data?.message || 'Failed to delete user.'
+    userToDelete.value = null
+  } finally {
+    isDeletingUser.value = false
   }
 }
 </script>
@@ -605,6 +619,16 @@ const handleDeleteUser = async (user: any) => {
         </form>
       </div>
     </div>
+
+    <DeleteConfirmModal
+      :open="!!userToDelete"
+      :item-name="userToDelete?.name"
+      :item-meta="userToDelete ? `${userToDelete.email} • ${userToDelete.role}` : ''"
+      :image-url="userToDelete ? formatImageUrl(userToDelete.avatar, DEFAULT_USER_AVATAR) : ''"
+      :loading="isDeletingUser"
+      @confirm="confirmDeleteUser"
+      @cancel="!isDeletingUser && (userToDelete = null)"
+    />
   </div>
 </template>
 

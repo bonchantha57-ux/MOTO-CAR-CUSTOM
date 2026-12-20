@@ -19,6 +19,7 @@ import {
 import { formatImageUrl, handleProductImageError, DEFAULT_PRODUCT_THUMB } from '@/utils/image'
 import { clearCatalogSessionCaches } from '@/utils/catalogCache'
 import { defaultProducts } from '@/data/initialData'
+import DeleteConfirmModal from '@/components/DeleteConfirmModal.vue'
 
 const router = useRouter()
 const langStore = useLanguageStore()
@@ -49,6 +50,51 @@ const fetchProducts = async (showLoading = false) => {
 
 const successMessage = ref('')
 const errorMessage = ref('')
+const productToDelete = ref<any>(null)
+
+const openDeleteModal = (prod: any) => {
+  if (deletingId.value === prod.id) return
+  productToDelete.value = prod
+}
+
+const closeDeleteModal = () => {
+  if (deletingId.value !== null) return
+  productToDelete.value = null
+}
+
+const confirmDeleteProduct = async () => {
+  const prod = productToDelete.value
+  if (!prod || deletingId.value === prod.id) return
+  errorMessage.value = ''
+  successMessage.value = ''
+  deletingId.value = prod.id
+  try {
+    const res = await axios.delete(`/api/v1/admin/products/${prod.id}`)
+    products.value = products.value.filter(p => p.id !== prod.id)
+    clearCatalogSessionCaches()
+    try {
+      sessionStorage.setItem('admin_cached_products', JSON.stringify(products.value))
+    } catch (e) {}
+    successMessage.value = res.data.message || 'Product deleted successfully from database.'
+    productToDelete.value = null
+    await fetchProducts(false)
+    setTimeout(() => { successMessage.value = '' }, 4000)
+  } catch (err: any) {
+    if (err.response?.status === 404) {
+      products.value = products.value.filter(p => p.id !== prod.id)
+      clearCatalogSessionCaches()
+      successMessage.value = `"${prod.name}" was already removed from the database. List refreshed.`
+      productToDelete.value = null
+      await fetchProducts(false)
+      setTimeout(() => { successMessage.value = '' }, 4000)
+    } else {
+      errorMessage.value = err.response?.data?.message || 'Failed to delete product.'
+      productToDelete.value = null
+    }
+  } finally {
+    deletingId.value = null
+  }
+}
 
 onMounted(() => {
   try {
@@ -62,39 +108,6 @@ onMounted(() => {
 
 const handleSearch = () => {
   fetchProducts(true)
-}
-
-const handleDelete = async (prod: any) => {
-  if (deletingId.value === prod.id) return
-  if (confirm(`Are you sure you want to permanently delete "${prod.name}" from the database?`)) {
-    errorMessage.value = ''
-    successMessage.value = ''
-    deletingId.value = prod.id
-    try {
-      const res = await axios.delete(`/api/v1/admin/products/${prod.id}`)
-      products.value = products.value.filter(p => p.id !== prod.id)
-      clearCatalogSessionCaches()
-      try {
-        sessionStorage.setItem('admin_cached_products', JSON.stringify(products.value))
-      } catch (e) {}
-      successMessage.value = res.data.message || 'Product deleted successfully from database.'
-      await fetchProducts(false)
-      setTimeout(() => { successMessage.value = '' }, 4000)
-    } catch (err: any) {
-      if (err.response?.status === 404) {
-        // Already deleted from database; prune stale cached row and refresh list
-        products.value = products.value.filter(p => p.id !== prod.id)
-        clearCatalogSessionCaches()
-        successMessage.value = `"${prod.name}" was already removed from the database. List refreshed.`
-        await fetchProducts(false)
-        setTimeout(() => { successMessage.value = '' }, 4000)
-      } else {
-        errorMessage.value = err.response?.data?.message || 'Failed to delete product.'
-      }
-    } finally {
-      deletingId.value = null
-    }
-  }
 }
 </script>
 
@@ -207,7 +220,7 @@ const handleDelete = async (prod: any) => {
                     class="btn-icon-delete"
                     title="Delete Product"
                     :disabled="deletingId === prod.id"
-                    @click="handleDelete(prod)"
+                    @click="openDeleteModal(prod)"
                   >
                     <Trash2 :size="15" />
                   </button>
@@ -218,6 +231,16 @@ const handleDelete = async (prod: any) => {
         </table>
       </div>
     </div>
+
+    <DeleteConfirmModal
+      :open="!!productToDelete"
+      :item-name="productToDelete?.name"
+      :item-meta="productToDelete?.sku ? `SKU: ${productToDelete.sku} • $${Number(productToDelete.b2c_price || 0).toLocaleString()}` : ''"
+      :image-url="productToDelete ? formatImageUrl(productToDelete.thumbnail, DEFAULT_PRODUCT_THUMB) : ''"
+      :loading="deletingId !== null"
+      @confirm="confirmDeleteProduct"
+      @cancel="closeDeleteModal"
+    />
   </div>
 </template>
 
