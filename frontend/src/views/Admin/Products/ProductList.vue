@@ -190,26 +190,28 @@ const handleDelete = async (prod: any) => {
               <td><span class="brand-name">{{ prod.brand_name || 'MotoCar' }}</span></td>
               <td><strong class="price-b2c">${{ Number(prod.b2c_price).toLocaleString() }}</strong></td>
               <td><span class="price-b2b">${{ Number(prod.b2b_price || prod.b2c_price * 0.8).toLocaleString() }}</span></td>
-              <td>
+              <td class="stock-cell">
                 <span class="stock-pill" :class="prod.stock_quantity > 0 ? 'in-stock' : 'out-stock'">
                   {{ prod.stock_quantity > 0 ? `${prod.stock_quantity} ${langStore.t.admin?.inStock || 'in stock'}` : (langStore.t.admin?.outOfStock || 'Out of Stock') }}
                 </span>
               </td>
               <td class="actions-cell">
-                <router-link :to="`/product/${prod.slug}`" class="btn-icon-view" title="View live on website" target="_blank">
-                  <ExternalLink :size="15" />
-                </router-link>
-                <router-link :to="`/admin/products/${prod.id}/edit`" class="btn-icon-edit" title="Edit Product">
-                  <Edit :size="15" />
-                </router-link>
-                <button
-                  class="btn-icon-delete"
-                  title="Delete Product"
-                  :disabled="deletingId === prod.id"
-                  @click="handleDelete(prod)"
-                >
-                  <Trash2 :size="15" />
-                </button>
+                <div class="actions-group">
+                  <router-link :to="`/product/${prod.slug}`" class="btn-icon-view" title="View live on website" target="_blank">
+                    <ExternalLink :size="15" />
+                  </router-link>
+                  <router-link :to="`/admin/products/${prod.id}/edit`" class="btn-icon-edit" title="Edit Product">
+                    <Edit :size="15" />
+                  </router-link>
+                  <button
+                    class="btn-icon-delete"
+                    title="Delete Product"
+                    :disabled="deletingId === prod.id"
+                    @click="handleDelete(prod)"
+                  >
+                    <Trash2 :size="15" />
+                  </button>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -374,12 +376,13 @@ const handleDelete = async (prod: any) => {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  padding: 1rem 1.25rem;
+  padding: 1rem 1.1rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
 }
 
 .products-table td {
-  padding: 1rem 1.25rem;
+  padding: 1rem 1.1rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   vertical-align: middle;
 }
@@ -433,19 +436,30 @@ const handleDelete = async (prod: any) => {
   color: #ff5500;
   font-size: 1rem;
   font-weight: 800;
+  white-space: nowrap;
 }
 
 .price-b2b {
   color: #38bdf8;
   font-weight: 700;
   font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.stock-cell {
+  white-space: nowrap;
 }
 
 .stock-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
   font-size: 0.75rem;
   font-weight: 600;
-  padding: 0.2rem 0.6rem;
+  padding: 0.3rem 0.75rem;
   border-radius: 9999px;
+  line-height: 1.25;
 }
 
 .stock-pill.in-stock {
@@ -461,8 +475,13 @@ const handleDelete = async (prod: any) => {
 }
 
 .actions-cell {
-  display: flex;
-  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.actions-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
 }
 
 .btn-icon-view {

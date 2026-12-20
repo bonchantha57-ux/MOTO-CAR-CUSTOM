@@ -423,7 +423,7 @@ const handleLogout = async () => {
   background: #050811;
   color: #f1f5f9;
   font-family: inherit;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Sidebar */
@@ -432,6 +432,7 @@ const handleLogout = async () => {
   min-width: 270px;
   max-width: 270px;
   flex-shrink: 0;
+  align-self: flex-start;
   background: #080c16;
   border-right: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
@@ -599,7 +600,7 @@ const handleLogout = async () => {
   min-width: 0;
   max-width: calc(100vw - 270px);
   width: calc(100vw - 270px);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .admin-top-header {
@@ -807,7 +808,7 @@ const handleLogout = async () => {
   min-width: 0;
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Ensure all admin sub-views span full width and align symmetrically with top header padding */

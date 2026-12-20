@@ -721,6 +721,7 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.55;
   overflow-x: hidden;
+  overflow-x: clip;
   width: 100%;
 }
 
