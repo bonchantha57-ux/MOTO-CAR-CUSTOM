@@ -17,6 +17,7 @@ import {
   AlertCircle
 } from 'lucide-vue-next'
 import { formatImageUrl, handleProductImageError, DEFAULT_PRODUCT_THUMB } from '@/utils/image'
+import { clearCatalogSessionCaches } from '@/utils/catalogCache'
 import { defaultProducts } from '@/data/initialData'
 
 const router = useRouter()
@@ -25,14 +26,15 @@ const langStore = useLanguageStore()
 const products = ref<any[]>([...defaultProducts])
 const isLoading = ref(false)
 const searchQuery = ref('')
+const deletingId = ref<number | null>(null)
 
 const fetchProducts = async (showLoading = false) => {
   if (showLoading || products.value.length === 0) {
     isLoading.value = true
   }
   try {
-    const res = await axios.get('/api/v1/products', {
-      params: { q: searchQuery.value || undefined, per_page: 50 }
+    const res = await axios.get('/api/v1/admin/products', {
+      params: { q: searchQuery.value || undefined, per_page: 100, _t: Date.now() }
     })
     products.value = res.data.data || []
     try {
@@ -63,19 +65,34 @@ const handleSearch = () => {
 }
 
 const handleDelete = async (prod: any) => {
+  if (deletingId.value === prod.id) return
   if (confirm(`Are you sure you want to permanently delete "${prod.name}" from the database?`)) {
     errorMessage.value = ''
+    successMessage.value = ''
+    deletingId.value = prod.id
     try {
       const res = await axios.delete(`/api/v1/admin/products/${prod.id}`)
-      successMessage.value = res.data.message || 'Product deleted successfully from database.'
+      products.value = products.value.filter(p => p.id !== prod.id)
+      clearCatalogSessionCaches()
       try {
-        sessionStorage.removeItem('admin_cached_products')
-        sessionStorage.removeItem('admin_cached_stats')
+        sessionStorage.setItem('admin_cached_products', JSON.stringify(products.value))
       } catch (e) {}
-      fetchProducts()
+      successMessage.value = res.data.message || 'Product deleted successfully from database.'
+      await fetchProducts(false)
       setTimeout(() => { successMessage.value = '' }, 4000)
     } catch (err: any) {
-      errorMessage.value = err.response?.data?.message || 'Failed to delete product.'
+      if (err.response?.status === 404) {
+        // Already deleted from database; prune stale cached row and refresh list
+        products.value = products.value.filter(p => p.id !== prod.id)
+        clearCatalogSessionCaches()
+        successMessage.value = `"${prod.name}" was already removed from the database. List refreshed.`
+        await fetchProducts(false)
+        setTimeout(() => { successMessage.value = '' }, 4000)
+      } else {
+        errorMessage.value = err.response?.data?.message || 'Failed to delete product.'
+      }
+    } finally {
+      deletingId.value = null
     }
   }
 }
@@ -185,7 +202,12 @@ const handleDelete = async (prod: any) => {
                 <router-link :to="`/admin/products/${prod.id}/edit`" class="btn-icon-edit" title="Edit Product">
                   <Edit :size="15" />
                 </router-link>
-                <button class="btn-icon-delete" title="Delete Product" @click="handleDelete(prod)">
+                <button
+                  class="btn-icon-delete"
+                  title="Delete Product"
+                  :disabled="deletingId === prod.id"
+                  @click="handleDelete(prod)"
+                >
                   <Trash2 :size="15" />
                 </button>
               </td>

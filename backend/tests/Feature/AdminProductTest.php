@@ -28,6 +28,16 @@ class AdminProductTest extends TestCase
         $uploadRes->assertStatus(200)
             ->assertJsonPath('status', 'success');
         $this->assertStringStartsWith('https://', (string) $uploadRes->json('url'));
+        $uploadedPath = (string) $uploadRes->json('path');
+        $this->assertDatabaseHas('media_files', ['path' => $uploadedPath]);
+
+        // Even if local disk files are cleared (ephemeral container restart), /storage/{path} falls back to DB media_files
+        Storage::disk('public')->delete($uploadedPath);
+        @unlink(public_path('storage/' . $uploadedPath));
+        $mediaServeRes = $this->get('/storage/' . $uploadedPath);
+        $mediaServeRes->assertStatus(200);
+        @unlink(public_path('storage/' . $uploadedPath));
+        @unlink(storage_path('app/public/' . $uploadedPath));
 
         Cache::put('api_categories_v2', ['stale'], 300);
         Cache::put('admin_dashboard_stats_v2', ['stale'], 60);
@@ -63,12 +73,21 @@ class AdminProductTest extends TestCase
             'status' => 'active',
         ]);
 
+        // Admin product list & public product list must not serve stale max-age caches
+        $adminListRes = $this->getJson('/api/v1/admin/products');
+        $adminListRes->assertStatus(200);
+        $this->assertStringContainsString('no-store', (string) $adminListRes->headers->get('Cache-Control'));
+
+        $publicListRes = $this->getJson('/api/v1/products');
+        $publicListRes->assertStatus(200);
+        $this->assertStringContainsString('no-store', (string) $publicListRes->headers->get('Cache-Control'));
+
         // Duplicate SKU must return 422 validation error, never 500
         $dupRes = $this->postJson('/api/v1/admin/products', $payload);
         $dupRes->assertStatus(422)
             ->assertJsonValidationErrors(['sku']);
 
-        // Update product booleans & price
+        // Update product booleans & price, and verify re-seeding preserves admin changes
         $updateRes = $this->putJson("/api/v1/admin/products/{$productId}", array_merge($payload, [
             'b2c_price' => 2299.00,
             'is_on_sale' => false,
@@ -77,10 +96,24 @@ class AdminProductTest extends TestCase
         $updateRes->assertStatus(200)
             ->assertJsonPath('status', 'success');
 
-        // Delete unreferenced product removes it completely
+        $this->putJson('/api/v1/admin/products/5', [
+            'name' => 'Yoshimura Edited',
+            'category_id' => 5,
+            'brand_id' => 4,
+            'b2c_price' => 199.00,
+        ])->assertStatus(200);
+        $this->seed(DatabaseSeeder::class);
+        $this->assertDatabaseHas('products', ['id' => 5, 'b2c_price' => 199.00]);
+
+        // Delete unreferenced product removes it completely + cleans up unused media_files
         $deleteRes = $this->deleteJson("/api/v1/admin/products/{$productId}");
-        $deleteRes->assertStatus(200);
+        $deleteRes->assertStatus(200)
+            ->assertJsonPath('deleted_id', $productId);
         $this->assertDatabaseMissing('products', ['id' => $productId]);
+        $this->assertDatabaseMissing('media_files', ['path' => $uploadedPath]);
+
+        // Second delete returns clean 404
+        $this->deleteJson("/api/v1/admin/products/{$productId}")->assertStatus(404);
     }
 
     public function test_deleting_product_with_orders_soft_archives_safely(): void

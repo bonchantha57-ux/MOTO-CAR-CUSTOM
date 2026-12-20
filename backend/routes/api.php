@@ -76,7 +76,8 @@ Route::prefix('v1/admin')->group(function () {
     Route::put('/users/{id}/password', [AdminController::class, 'resetPassword']);
     Route::delete('/users/{id}', [AdminController::class, 'destroyUser']);
 
-    // Product Edit & Delete
+    // Product List, Edit & Delete
+    Route::get('/products', [AdminController::class, 'products']);
     Route::get('/products/{id}', [AdminController::class, 'getProduct']);
     Route::put('/products/{id}', [AdminController::class, 'updateProduct']);
     Route::delete('/products/{id}', [AdminController::class, 'destroyProduct']);

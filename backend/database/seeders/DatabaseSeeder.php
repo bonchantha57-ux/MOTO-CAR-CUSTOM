@@ -39,7 +39,9 @@ class DatabaseSeeder extends Seeder
             ['id' => 5, 'name' => 'Carbon Aerodynamics', 'slug' => 'carbon-aerodynamics', 'description' => 'Dry carbon fiber wings, diffusers & bodywork', 'image' => 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=600&q=80', 'sort_order' => 5, 'is_active' => true, 'show_in_home' => true],
         ];
         foreach ($categories as $cat) {
-            DB::table('categories')->updateOrInsert(['id' => $cat['id']], array_merge($cat, ['created_at' => now(), 'updated_at' => now()]));
+            if (!DB::table('categories')->where('id', $cat['id'])->exists()) {
+                DB::table('categories')->insert(array_merge($cat, ['created_at' => now(), 'updated_at' => now()]));
+            }
         }
 
         // 5. Brands
@@ -51,7 +53,9 @@ class DatabaseSeeder extends Seeder
             ['id' => 5, 'name' => 'GTS Forged Wheels', 'slug' => 'gts-forged', 'country' => 'Germany', 'logo' => '/images/forged-wheel.jpg', 'description' => 'Aerospace grade custom forged monoblock and modular wheel systems', 'is_active' => true],
         ];
         foreach ($brands as $brand) {
-            DB::table('brands')->updateOrInsert(['id' => $brand['id']], array_merge($brand, ['created_at' => now(), 'updated_at' => now()]));
+            if (!DB::table('brands')->where('id', $brand['id'])->exists()) {
+                DB::table('brands')->insert(array_merge($brand, ['created_at' => now(), 'updated_at' => now()]));
+            }
         }
 
         // 6. Products (preserve user products; only insert default if not existing)
@@ -158,8 +162,12 @@ class DatabaseSeeder extends Seeder
             ],
         ];
 
-        foreach ($products as $prod) {
-            DB::table('products')->updateOrInsert(['id' => $prod['id']], array_merge($prod, ['created_at' => now(), 'updated_at' => now()]));
+        // Only seed initial demo catalog when the products table is completely empty,
+        // so admin edits and deletions are never overwritten on redeploy.
+        if (DB::table('products')->count() === 0) {
+            foreach ($products as $prod) {
+                DB::table('products')->insert(array_merge($prod, ['created_at' => now(), 'updated_at' => now()]));
+            }
         }
 
         // Keep PostgreSQL auto-increment sequences synced past seeded explicit IDs

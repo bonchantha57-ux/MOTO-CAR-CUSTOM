@@ -25,6 +25,7 @@ class DatabaseHelper
         'vehicle_makes',
         'vehicle_models',
         'vehicle_years',
+        'media_files',
     ];
 
     /**

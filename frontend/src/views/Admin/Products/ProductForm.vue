@@ -22,6 +22,7 @@ import {
   Info
 } from 'lucide-vue-next'
 import { formatImageUrl, handleProductImageError, DEFAULT_PRODUCT_THUMB } from '@/utils/image'
+import { clearCatalogSessionCaches } from '@/utils/catalogCache'
 import { useRoute } from 'vue-router'
 import { useLanguageStore } from '@/stores/language'
 
@@ -277,10 +278,7 @@ const handleSubmit = async () => {
       removeImage()
     }
 
-    try {
-      sessionStorage.removeItem('admin_cached_products')
-      sessionStorage.removeItem('admin_cached_stats')
-    } catch (e) {}
+    clearCatalogSessionCaches()
   } catch (err: any) {
     const fieldErrors = err.response?.data?.errors
     if (fieldErrors && typeof fieldErrors === 'object') {

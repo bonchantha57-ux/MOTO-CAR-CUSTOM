@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class AdminController extends Controller
@@ -197,15 +198,58 @@ class AdminController extends Controller
     // ==========================================
 
     /**
+     * Uncached admin catalog list (all active, draft, inactive non-deleted products)
+     */
+    public function products(Request $request)
+    {
+        $query = DB::table('products')
+            ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
+            ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')
+            ->select(
+                'products.*',
+                'categories.name as category_name',
+                'categories.slug as category_slug',
+                'brands.name as brand_name',
+                'brands.slug as brand_slug'
+            )
+            ->whereNull('products.deleted_at');
+
+        if ($request->filled('q')) {
+            $qLower = '%' . strtolower(trim((string) $request->input('q'))) . '%';
+            $query->where(function ($w) use ($qLower) {
+                $w->whereRaw('LOWER(products.name) LIKE ?', [$qLower])
+                  ->orWhereRaw('LOWER(products.sku) LIKE ?', [$qLower])
+                  ->orWhereRaw('LOWER(COALESCE(brands.name, \'\')) LIKE ?', [$qLower])
+                  ->orWhereRaw('LOWER(COALESCE(categories.name, \'\')) LIKE ?', [$qLower]);
+            });
+        }
+
+        $products = $query
+            ->orderBy('products.id', 'desc')
+            ->limit(intval($request->input('per_page', 100)))
+            ->get();
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $products,
+            'total' => $products->count(),
+        ])->header('Cache-Control', 'no-store, no-cache, must-revalidate');
+    }
+
+    /**
      * Get single product for editing
      */
     public function getProduct($id)
     {
-        $product = DB::table('products')->where('id', $id)->first();
+        $product = DB::table('products')
+            ->where('id', $id)
+            ->whereNull('deleted_at')
+            ->first();
         if (!$product) {
             return response()->json(['status' => 'error', 'message' => 'Product not found.'], 404);
         }
-        return response()->json(['status' => 'success', 'data' => $product]);
+        return response()->json(['status' => 'success', 'data' => $product])
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate');
     }
 
     /**
@@ -232,7 +276,10 @@ class AdminController extends Controller
             'status' => 'nullable|in:active,inactive,draft',
         ]);
 
-        $product = DB::table('products')->where('id', $id)->first();
+        $product = DB::table('products')
+            ->where('id', $id)
+            ->whereNull('deleted_at')
+            ->first();
         if (!$product) {
             return response()->json(['status' => 'error', 'message' => 'Product not found.'], 404);
         }
@@ -289,7 +336,10 @@ class AdminController extends Controller
      */
     public function destroyProduct($id)
     {
-        $product = DB::table('products')->where('id', $id)->first();
+        $product = DB::table('products')
+            ->where('id', $id)
+            ->whereNull('deleted_at')
+            ->first();
         if (!$product) {
             return response()->json(['status' => 'error', 'message' => 'Product not found.'], 404);
         }
@@ -307,12 +357,27 @@ class AdminController extends Controller
             } else {
                 DB::table('product_images')->where('product_id', $id)->delete();
                 DB::table('products')->where('id', $id)->delete();
+
+                // Clean up orphaned stored image in media_files if no longer referenced
+                if (
+                    !empty($product->thumbnail) &&
+                    str_contains($product->thumbnail, '/storage/') &&
+                    Schema::hasTable('media_files') &&
+                    !DB::table('products')->where('thumbnail', $product->thumbnail)->exists() &&
+                    !DB::table('order_items')->where('product_image', $product->thumbnail)->exists()
+                ) {
+                    $storagePath = explode('/storage/', $product->thumbnail, 2)[1] ?? '';
+                    if ($storagePath !== '') {
+                        DB::table('media_files')->where('path', $storagePath)->delete();
+                    }
+                }
             }
 
             DatabaseHelper::clearCatalogCaches();
 
             return response()->json([
                 'status' => 'success',
+                'deleted_id' => intval($id),
                 'message' => "Product '{$product->name}' has been deleted from catalog.",
             ]);
         } catch (\Throwable $e) {

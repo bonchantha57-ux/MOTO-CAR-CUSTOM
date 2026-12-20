@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -75,7 +76,7 @@ class ProductController extends Controller
             'current_page' => $products->currentPage(),
             'last_page' => $products->lastPage(),
             'total' => $products->total(),
-        ])->header('Cache-Control', 'public, max-age=60, stale-while-revalidate=120');
+        ])->header('Cache-Control', 'no-store, no-cache, must-revalidate');
     }
 
     /**
@@ -140,6 +141,30 @@ class ProductController extends Controller
             @mkdir($publicDir, 0755, true);
         }
         @copy(storage_path("app/public/{$path}"), "{$publicDir}/{$fileName}");
+
+        // Persist image binary in PostgreSQL media_files so ephemeral Render restarts never lose uploads
+        try {
+            if (Schema::hasTable('media_files')) {
+                $contents = Storage::disk('public')->get($path);
+                if ($contents !== null && $contents !== '') {
+                    DatabaseHelper::syncSequence('media_files');
+                    DB::table('media_files')->updateOrInsert(
+                        ['path' => $path],
+                        [
+                            'folder' => $folder,
+                            'filename' => $fileName,
+                            'mime_type' => $file->getMimeType() ?: 'image/png',
+                            'size' => strlen($contents),
+                            'data_base64' => base64_encode($contents),
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]
+                    );
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Failed to mirror uploaded image to media_files', ['path' => $path, 'error' => $e->getMessage()]);
+        }
 
         return [
             'path' => $path,
@@ -301,7 +326,7 @@ class ProductController extends Controller
         }
 
         return response()->json(['status' => 'success', 'data' => $categories])
-            ->header('Cache-Control', 'public, max-age=180, stale-while-revalidate=300');
+            ->header('Cache-Control', 'no-cache, must-revalidate');
     }
 
     /**
@@ -321,7 +346,7 @@ class ProductController extends Controller
         }
 
         return response()->json(['status' => 'success', 'data' => $brands])
-            ->header('Cache-Control', 'public, max-age=180, stale-while-revalidate=300');
+            ->header('Cache-Control', 'no-cache, must-revalidate');
     }
 
     /**
@@ -427,6 +452,6 @@ class ProductController extends Controller
         });
 
         return response()->json(array_merge(['status' => 'success'], (array)$data))
-            ->header('Cache-Control', 'private, max-age=30, stale-while-revalidate=60');
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate');
     }
 }
